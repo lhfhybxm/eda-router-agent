@@ -1,51 +1,29 @@
-# 嘉立创EDA AI驱动硬件开发工具生态热身赛——报名立项填写参考
+# 嘉立创EDA AI驱动硬件开发工具生态热身赛——已提交立项信息存档
 
-> 以下内容可直接复制并按官网表单字段对应粘贴到`https://oshwhub.com/activities/ai-hardware-tool-ecosystem`「报名立项」页面。
+> 已于2026-12-18在[官网活动页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)提交「报名立项」，当前状态：**审核中**。
 
 ---
 
-## 1. 基本信息
+## 1. 已提交基础字段
 
-- **项目名称**：`EDA-RouterAgent`：面向嘉立创EDA专业版CLI的端云协同多模型硬件开发闭环Agent与评测框架
+- **项目名称（27字符，满足<=30字符要求）**：`EDA-RouterAgent：端云协同硬件Agent`
 - **参赛赛道**：AI Agent赛道
 - **开源仓库地址**：`https://github.com/lhfhybxm/eda-router-agent`
 - **所属标签**：`#嘉立创EDA AI生态热身赛`
+- **计划接入的全球模型厂商**：Google（Antigravity）、OpenAI（Codex）、阿里通义（Qwen）、DeepSeek、Meta（Llama）（本机亦检测有Anthropic Claude CLI，后续按实测可用性纳入多模型评测表）
 
 ---
 
-## 2. 用户任务描述与解决的问题
+## 2. 已提交项目目标简述（四段式）
 
-面向使用嘉立创EDA专业版（`lceda-pro`）进行中小型控制板开发的个人开发者与硬件工程师，解决当前AI辅助画板中的三项实际痛点：
-1. **简单CLI操作与复杂硬件推理混用高价云端大模型**：导致Token成本高、环境探测与批量查表响应慢，且断网/限流时整个Agent任务直接中断；
-2. **缺乏工程级电气安全裕量审查与闭环修复**：AI生成的原理图容易遗漏芯片局部去耦电容、电容耐压降额不足、光耦/LED无限流电阻或跨隔离域误共地，需要手动反复返工；
-3. **缺少跨模型、跨端云策略的可复现对比基准**：无法客观衡量不同模型或本地端侧小模型在真实EDA闭环任务中的完赛率、时延与开销。
+### 1. 场景与痛点
+面向中小型控制板与嵌入式外设板的原理图设计、电气审查与增量改版环节，解决当前AI辅助硬件开发中的三项具体工程痛点：（1）环境探测、API文档检索、BOM/网表导出等确定性步骤也全部调用高价云端大模型，Token开销高、响应慢且遇到网络波动或限流即中断；（2）通用AI直接画板易出现芯片缺局部去耦电容、电容耐压降额不足、光耦/LED缺少限流电阻或跨隔离域误共地等隐蔽硬件缺陷，仅靠常规语法ERC难以闭环拦截与修复；（3）不同云端/本地大模型与端云调度策略在真实EDA任务上的通过率、时延与成本缺乏同一基准下的可复现横向评测。
 
-本Agent将「确定性本地CLI工具 + 本地Ollama轻模型 + 云端大模型」按子任务复杂度协同调度，在云端异常时自动降级到端侧兜底，并通过电气安全裕量审查器对原理图/网表执行多轮闭环纠错与复审。
+### 2. 核心功能
+项目名称为`EDA-RouterAgent`，构建端云协同多模型硬件开发闭环Agent与可复现评测框架，核心差异点在于将端云推理调度、工程级电气安全裕量硬规则审查与多模型评测闭环结合：（1）三层端云协同路由器（`EdgeCloudRouter`），按子任务复杂度在确定性本地工具、本地Ollama轻模型与云端强模型间动态分配，支持云端超时/断网自动降级至端侧兜底并全程记录时延、Token与成本；（2）事务级电气安全裕量审查器（`ElectricalMarginAuditor`），针对局部去耦、1.5倍电容耐压降额、光耦/LED安全限流区间、隔离域防共地短路及悬空网络5类硬规则输出结构化修复建议，驱动Agent多轮改图复审；（3）多模型可复现评测套件，支持同一版本代码、同一套测试用例下横向对比Google、OpenAI、阿里通义、DeepSeek、Meta等多厂商模型表现并自动导出Markdown/JSON报告。
 
----
+### 3. EDA接入方案
+深度集成嘉立创EDA专业版v4.1.70+内置`lceda-pro`CLI与半离线本地`.eprj3`工程双向同步机制：（1）通过`EasyEDACLIBridge`实现客户端自动探测与版本门禁，封装`doctor`、`mode query`、`open`、`invoke --code-file`、`session close`及渐进式`doc api`/`doc format`与`format validate`，统一校验JSON返回包络并落盘步级运行证据；（2）在半离线会话中通过Source API（`SCH_SourcePrimitiveComponent`、`SCH_SourcePrimitiveWire`、`SCH_SourcePin.getGeometry`）及落盘/画布一致性等待屏障（`waitForPersistReady`、`waitForAllDocsConsistent`）读写`.eprj3`工程并导出BOM、网表与截图；（3）同时支持原生Python CLI与Agent宿主（Antigravity/Codex/本地Ollama）调用。
 
-## 3. 嘉立创EDA CLI API / `.eprj3` 集成方案
-
-1. **CLI版本门禁与桥接层（`EasyEDACLIBridge`）**：自动探测本机`lceda-pro.exe`（要求`v4.1.70+`，当前基于`v4.1.128`验证），封装`doctor`、`open`、`invoke --code-file`、`session close --destroy`及渐进式`doc api --search/--class-name/--method-name`与`doc format`，统一解析JSON返回包络(`ok`、`value`、`logs`、`durationMs`)并留存每一步运行证据。
-2. **Source API与等待屏障驱动`.eprj3`工程**：通过`lceda-pro`在半离线本地工程模式下调用`SCH_SourcePrimitiveComponent`、`SCH_SourcePrimitiveWire`、`SCH_SourcePin.getGeometry()`、`SCH_SourceDocument.waitForPersistReady()`与`SCH_Document.waitForAllDocsConsistent()`完成器件放置、精准引脚连线、网表/BOM/截图导出及ERC一致性校验。
-3. **电气安全裕量审查器（`ElectricalMarginAuditor`）**：从工程拓扑与器件参数中提取供电轨、电容耐压、光耦/LED串联阻值与隔离域边界，检查去耦电容、1.5倍耐压降额、限流工作区间、隔离域短路及悬空网络，输出结构化修复建议供Agent闭环迭代。
-
----
-
-## 4. 核心目标与权重验收表（总计100%）
-
-| 核心目标 | 权重 | 验收标准 |
-| --- | --- | --- |
-| 目标1：`lceda-pro`CLI探测、桥接健康检查与渐进式`doc api`查询 | 20% | 能正确检出`v4.1.70+`客户端，返回有效JSON包络并保存步级日志 |
-| 目标2：端云协同任务调度与云端异常自动降级恢复 | 25% | 确定性/端侧/云端三层分类准确，模拟云端断网或超时时100%自动降级而不崩溃 |
-| 目标3：5类电气安全裕量规则审查与缺陷闭环修复 | 30% | 对正常工程返回通过，对注入的5类故障100%检出并在修复后复审通过 |
-| 目标4：多模型可复现评测套件与SV7电源守护板实战生成 | 25% | 跑通`TC-01`~`TC-04`全部4个测试用例（含SV7小主机来电自启守护板`.eprj3`闭环），输出对比报告，加权完赛率`>=80%` |
-
----
-
-## 5. 正常与异常验收测试用例计划
-
-- **正常用例1（核心实战 `TC-01`）**：**SV7小主机智能电源守护板**——包含来电延时2~5秒自动开机、USB 5V开机状态采集防误触、PC817光耦隔离`PWRSW`触发、CH32V003硬件看门狗与双模式拨码开关，要求在`lceda-pro`中落地完整工程并导出BOM与截图。
-- **正常用例2（基础对比 `TC-02`）**：Type-C锂电555呼吸灯电路，对标官方热身练习验证基础原理图与PCB生成闭环。
-- **正常用例3（隔离专题 `TC-03`）**：24V转3.3V多路工业接口光耦隔离板，验证跨电压域边界与高压电容降额检查。
-- **异常与变更用例（`TC-04`）**：人工注入缺去耦电容、6.3V电容接5V轨、光耦直连无限流电阻、隔离域共地短路、悬空网络5类缺陷，同时触发云端API断网故障，验证Agent端侧降级、定位全部缺陷并完成增量修复与复审。
+### 4. 预期交付与验证
+最终交付开源可运行的Python包与CLI工具（https://github.com/lhfhybxm/eda-router-agent，含中文README、目标验收表、单元测试与多模型评测报告，持续保留真实Commit记录）及演示视频（`#嘉立创EDA AI生态热身赛`）。拟用4组真实工程用例验证（目标加权完赛率`>=80%`）：`TC-01`为SV7迷你主机智能电源守护板（来电延时2~5秒自启、USB 5V开机态检测防误触、PC817光耦隔离PWRSW、CH32V003看门狗与双模式拨码）端到端`.eprj3`工程落地；`TC-02`为Type-C锂电555呼吸灯基线电路；`TC-03`为24V转3.3V多路工业接口光耦隔离板；`TC-04`为注入5类电气缺陷并模拟云端断网的异常修复与增量改版用例。
