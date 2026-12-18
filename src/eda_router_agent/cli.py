@@ -9,9 +9,9 @@ import sys
 from typing import Sequence
 
 from eda_router_agent.auditor import ElectricalMarginAuditor
-from eda_router_agent.benchmark import format_markdown_report, run_benchmark
+from eda_router_agent.benchmark import format_markdown_report, run_benchmark, run_multi_vendor_benchmark
 from eda_router_agent.cli_bridge import EasyEDACLIBridge
-from eda_router_agent.eda_generator import generate_sv7_live
+from eda_router_agent.eda_generator import generate_sv7_live, layout_sv7_pcb
 from eda_router_agent.router import EdgeCloudRouter
 
 
@@ -45,11 +45,18 @@ def build_parser() -> argparse.ArgumentParser:
     bench_p.add_argument("--mode", choices=["dry-run", "live"], default="dry-run")
     bench_p.add_argument("--cases-dir", type=Path, default=_default_cases_dir())
     bench_p.add_argument("--out-dir", type=Path, default=Path("runs/benchmark"))
-    bench_p.add_argument("--edge-model", default="qwen2.5vl:3b")
+    bench_p.add_argument("--edge-model", default="qwen2.5:1.5b")
 
     sv7_p = sub.add_parser("generate-sv7", help="驱动本机lceda-pro实机生成SV7智能电源守护板并导出BOM/网表/截图")
     sv7_p.add_argument("--out-dir", type=Path, default=Path("artifacts/sv7_powerguard"))
     sv7_p.add_argument("--project-name", default=None)
+
+    pcb_p = sub.add_parser("layout-sv7-pcb", help="为SV7 PCB添加板框、分区布局、自动布线、DRC并导出2D/3D/Gerber/坐标文件")
+    pcb_p.add_argument("--out-dir", type=Path, default=Path("artifacts/sv7_powerguard"))
+
+    mv_p = sub.add_parser("bench-vendors", help="在同一套4用例上实测多个独立模型厂商并导出对比报告")
+    mv_p.add_argument("--cases-dir", type=Path, default=_default_cases_dir())
+    mv_p.add_argument("--out-dir", type=Path, default=Path("artifacts/benchmarks"))
     return parser
 
 
@@ -125,6 +132,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         summary = generate_sv7_live(out_dir=args.out_dir, project_name=args.project_name)
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
+
+    if args.command == "layout-sv7-pcb":
+        summary = layout_sv7_pcb(out_dir=args.out_dir)
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "bench-vendors":
+        records = run_multi_vendor_benchmark(cases_dir=args.cases_dir, out_dir=args.out_dir)
+        print(json.dumps(records, ensure_ascii=False, indent=2))
+        all_ok = all(r["weighted_completion_rate"] >= 0.80 for r in records)
+        return 0 if all_ok else 1
 
     return 1
 

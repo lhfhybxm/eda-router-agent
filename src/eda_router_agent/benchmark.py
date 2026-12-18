@@ -5,10 +5,13 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 import json
 from pathlib import Path
+import shutil
+import subprocess
 from typing import Any
+import urllib.request
 
 from eda_router_agent.auditor import ElectricalMarginAuditor
-from eda_router_agent.router import EdgeCloudRouter
+from eda_router_agent.router import EdgeCloudRouter, TaskTier
 
 
 @dataclass
@@ -109,6 +112,11 @@ def run_benchmark(
 
         step_metrics = router.history[start_idx:]
         fallback_count = sum(1 for m in step_metrics if m.fallback_triggered)
+        unexpected_fallbacks = 0
+        if mode == "live" and not simulate_fault:
+            unexpected_fallbacks = sum(
+                1 for m in step_metrics if m.fallback_triggered and m.selected_tier != TaskTier.DETERMINISTIC.value
+            )
         total_latency = sum(m.latency_ms for m in step_metrics)
         total_tokens = sum(m.prompt_tokens + m.completion_tokens for m in step_metrics)
         total_cost = sum(m.estimated_cost_usd for m in step_metrics)
@@ -125,10 +133,13 @@ def run_benchmark(
                 f"降级触发{fallback_count}次，修复后复审{'通过' if repaired_report.passed else '失败'}"
             )
         else:
-            passed = initial_report.passed
+            passed = initial_report.passed and (unexpected_fallbacks == 0)
             final_violations = len(initial_report.violations)
-            score = initial_report.score
-            notes = "全项电气安全裕量与拓扑审查通过" if passed else f"存在{final_violations}项违规"
+            score = initial_report.score if passed else 0.0
+            if unexpected_fallbacks > 0:
+                notes = f"目标模型调用失败并触发意外降级({unexpected_fallbacks}次)"
+            else:
+                notes = "全项电气安全裕量与拓扑审查通过" if passed else f"存在{final_violations}项违规"
 
         results.append(
             CaseResult(
@@ -191,3 +202,167 @@ def format_markdown_report(summaries: list[BenchmarkSummary]) -> str:
                 f"{c.initial_violations} | {c.final_violations} | {c.fallback_count} | {c.notes} |"
             )
     return "\n".join(lines) + "\n"
+
+
+def probe_available_ollama_models(base_url: str = "http://127.0.0.1:11434") -> set[str]:
+    """Return installed model tags from local Ollama server, or empty set if unreachable."""
+    try:
+        with urllib.request.urlopen(f"{base_url.rstrip('/')}/api/tags", timeout=3) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return {m["name"] for m in data.get("models", []) if "name" in m}
+    except Exception:
+        return set()
+
+
+def _smoke_test_cli(cmd: list[str], timeout_s: int = 45) -> bool:
+    try:
+        proc = subprocess.run(
+            cmd,
+            input="",
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout_s,
+        )
+        return proc.returncode == 0 and bool(proc.stdout.strip())
+    except Exception:
+        return False
+
+
+def discover_live_vendor_profiles(include_cli_probes: bool = True) -> list[dict[str, Any]]:
+    """Build list of live multi-vendor router configurations verified on this machine."""
+    installed_ollama = probe_available_ollama_models()
+    profiles: list[dict[str, Any]] = []
+
+    qwen_tag = "qwen2.5:1.5b" if "qwen2.5:1.5b" in installed_ollama else "qwen2.5vl:3b"
+    ollama_vendors = [
+        (f"Alibaba-Qwen ({qwen_tag})", "阿里通义", qwen_tag),
+        ("DeepSeek (deepseek-r1:1.5b)", "DeepSeek", "deepseek-r1:1.5b"),
+        ("Meta-Llama (llama3.2:3b)", "Meta", "llama3.2:3b"),
+        ("Google-Gemma (gemma2:2b)", "Google", "gemma2:2b"),
+    ]
+    for profile_name, vendor, model_tag in ollama_vendors:
+        if model_tag in installed_ollama:
+            profiles.append(
+                {
+                    "profile_name": profile_name,
+                    "vendor": vendor,
+                    "model": model_tag,
+                    "router": EdgeCloudRouter(
+                        edge_provider="ollama",
+                        edge_model=model_tag,
+                        cloud_provider="ollama",
+                        cloud_model=model_tag,
+                        policy="hybrid",
+                        timeout_s=45.0,
+                        num_predict=96,
+                    ),
+                }
+            )
+
+    if include_cli_probes:
+        codex_exe = shutil.which("codex")
+        if codex_exe and _smoke_test_cli(
+            [codex_exe, "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only", "Reply OK"]
+        ):
+            fallback_edge = qwen_tag if qwen_tag in installed_ollama else next(iter(installed_ollama), qwen_tag)
+            profiles.append(
+                {
+                    "profile_name": "OpenAI-Codex-CLI",
+                    "vendor": "OpenAI",
+                    "model": "codex-cli",
+                    "router": EdgeCloudRouter(
+                        edge_provider="ollama",
+                        edge_model=fallback_edge,
+                        cloud_provider="codex_cli",
+                        cloud_model="codex-cli",
+                        policy="hybrid",
+                        timeout_s=60.0,
+                        num_predict=96,
+                    ),
+                }
+            )
+
+        claude_exe = shutil.which("claude")
+        if claude_exe and _smoke_test_cli([claude_exe, "-p", "Reply OK"]):
+            fallback_edge = "qwen2.5vl:3b" if "qwen2.5vl:3b" in installed_ollama else next(iter(installed_ollama), "qwen2.5vl:3b")
+            profiles.append(
+                {
+                    "profile_name": "Anthropic-Claude-CLI",
+                    "vendor": "Anthropic",
+                    "model": "claude-cli",
+                    "router": EdgeCloudRouter(
+                        edge_provider="ollama",
+                        edge_model=fallback_edge,
+                        cloud_provider="claude_cli",
+                        cloud_model="claude-cli",
+                        policy="hybrid",
+                        timeout_s=45.0,
+                        num_predict=96,
+                    ),
+                }
+            )
+
+    return profiles
+
+
+def run_multi_vendor_benchmark(
+    cases_dir: Path,
+    out_dir: Path,
+    profiles: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Run identical 4-case live benchmark across all verified vendor profiles and save reports."""
+    active_profiles = profiles if profiles is not None else discover_live_vendor_profiles()
+    if not active_profiles:
+        raise RuntimeError("未检测到可用的实测模型厂商（请检查Ollama模型或CLI登录状态）")
+
+    summaries: list[BenchmarkSummary] = []
+    vendor_records: list[dict[str, Any]] = []
+    for entry in active_profiles:
+        summary = run_benchmark(
+            cases_dir=cases_dir,
+            router=entry["router"],
+            profile_name=entry["profile_name"],
+            mode="live",
+        )
+        summaries.append(summary)
+        rec = summary.to_dict()
+        rec["vendor"] = entry["vendor"]
+        rec["model"] = entry["model"]
+        vendor_records.append(rec)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    md_lines = [
+        "# EDA-RouterAgent多厂商同版本实测评测报告",
+        "",
+        "同一版本代码、同一套4组测试用例(`TC-01`~`TC-04`)实机运行结果：",
+        "",
+        "| 模型厂商 | 配置名称 | 模型标识 | 加权完赛率 | 通过用例 | 总耗时(ms) | 总Token | 降级触发 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for r in vendor_records:
+        md_lines.append(
+            f"| {r['vendor']} | {r['profile_name']} | `{r['model']}` | "
+            f"{r['weighted_completion_rate'] * 100:.1f}% | {r['passed_cases']}/{r['total_cases']} | "
+            f"{r['total_latency_ms']:.2f} | {r['total_tokens']} | {r['fallback_events']} |"
+        )
+    md_lines.append("")
+    for s in summaries:
+        md_lines.append(f"## 用例明细（{s.profile_name}）")
+        md_lines.append("")
+        md_lines.append("| 用例ID | 名称 | 状态 | 得分 | 耗时(ms) | Token | 降级次数 | 备注 |")
+        md_lines.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+        for c in s.cases:
+            st = "PASS" if c.passed else "FAIL"
+            md_lines.append(
+                f"| {c.case_id} | {c.name} | {st} | {c.score:.1f} | {c.total_latency_ms:.2f} | {c.total_tokens} | {c.fallback_count} | {c.notes} |"
+            )
+        md_lines.append("")
+
+    (out_dir / "multi_vendor_report.md").write_text("\n".join(md_lines), encoding="utf-8")
+    (out_dir / "multi_vendor_report.json").write_text(
+        json.dumps(vendor_records, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    return vendor_records

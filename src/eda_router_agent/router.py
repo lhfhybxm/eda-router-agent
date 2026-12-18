@@ -6,6 +6,8 @@ from dataclasses import asdict, dataclass
 from enum import Enum
 import json
 import os
+import shutil
+import subprocess
 import time
 from typing import Any, Callable
 import urllib.error
@@ -77,6 +79,9 @@ class EdgeCloudRouter:
         cloud_cost_per_1k_usd: float = 0.0006,
         timeout_s: float = 30.0,
         policy: str = "hybrid",
+        edge_provider: str = "ollama",
+        cloud_provider: str = "openai_compat",
+        num_predict: int = 192,
     ) -> None:
         self.ollama_base_url = (ollama_base_url or os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")).rstrip("/")
         self.edge_model = edge_model
@@ -86,6 +91,9 @@ class EdgeCloudRouter:
         self.cloud_cost_per_1k_usd = cloud_cost_per_1k_usd
         self.timeout_s = timeout_s
         self.policy = policy
+        self.edge_provider = edge_provider
+        self.cloud_provider = cloud_provider
+        self.num_predict = num_predict
         self.history: list[RouteMetrics] = []
 
     def classify_task(self, task_type: str, prompt: str = "") -> TaskTier:
@@ -133,14 +141,15 @@ class EdgeCloudRouter:
             try:
                 if simulate_cloud_failure:
                     raise ConnectionError("Simulated cloud API timeout or offline state")
-                text, p_tok, c_tok = self._call_cloud_openai_compat(prompt)
+                text, p_tok, c_tok = self._invoke_provider(self.cloud_provider, prompt, model=self.cloud_model)
                 latency_ms = (time.perf_counter() - start) * 1000.0
-                cost = ((p_tok + c_tok) / 1000.0) * self.cloud_cost_per_1k_usd
+                is_local = self.cloud_provider == "ollama"
+                cost = 0.0 if is_local else ((p_tok + c_tok) / 1000.0) * self.cloud_cost_per_1k_usd
                 metrics = RouteMetrics(
                     subtask=task_type,
                     selected_tier=selected.value,
                     executed_tier=TaskTier.CLOUD_STRONG.value,
-                    provider="cloud-openai-compat",
+                    provider=self._provider_label(self.cloud_provider),
                     model=self.cloud_model,
                     latency_ms=round(latency_ms, 2),
                     prompt_tokens=p_tok,
@@ -180,13 +189,13 @@ class EdgeCloudRouter:
         deterministic_fn: Callable[[], str] | None,
     ) -> RouteResult:
         try:
-            text, p_tok, c_tok = self._call_ollama(prompt)
+            text, p_tok, c_tok = self._invoke_provider(self.edge_provider, prompt, model=self.edge_model)
             latency_ms = (time.perf_counter() - start) * 1000.0
             metrics = RouteMetrics(
                 subtask=task_type,
                 selected_tier=selected.value,
                 executed_tier=TaskTier.EDGE_LOCAL.value,
-                provider="ollama-local",
+                provider=self._provider_label(self.edge_provider),
                 model=self.edge_model,
                 latency_ms=round(latency_ms, 2),
                 prompt_tokens=p_tok,
@@ -217,18 +226,77 @@ class EdgeCloudRouter:
             self.history.append(metrics)
             return RouteResult(content=output, metrics=metrics)
 
-    def _call_ollama(self, prompt: str) -> tuple[str, int, int]:
+    @staticmethod
+    def _provider_label(provider: str) -> str:
+        mapping = {
+            "ollama": "ollama-local",
+            "openai_compat": "cloud-openai-compat",
+            "codex_cli": "openai-codex-cli",
+            "claude_cli": "anthropic-claude-cli",
+        }
+        return mapping.get(provider, provider)
+
+    def _invoke_provider(self, provider: str, prompt: str, model: str) -> tuple[str, int, int]:
+        if provider == "ollama":
+            return self._call_ollama(prompt, model_override=model)
+        if provider == "openai_compat":
+            return self._call_cloud_openai_compat(prompt)
+        if provider == "codex_cli":
+            return self._call_codex_cli(prompt)
+        if provider == "claude_cli":
+            return self._call_claude_cli(prompt)
+        raise ValueError(f"Unsupported provider: {provider}")
+
+    def _call_ollama(self, prompt: str, model_override: str | None = None) -> tuple[str, int, int]:
         url = f"{self.ollama_base_url}/api/chat"
         payload = {
-            "model": self.edge_model,
+            "model": model_override or self.edge_model,
             "messages": [{"role": "user", "content": prompt}],
             "stream": False,
+            "options": {"num_predict": self.num_predict},
         }
         data = self._post_json(url, payload, headers={})
         content = data.get("message", {}).get("content", "")
         p_tok = int(data.get("prompt_eval_count", 0))
         c_tok = int(data.get("eval_count", 0))
         return content, p_tok, c_tok
+
+    def _call_codex_cli(self, prompt: str) -> tuple[str, int, int]:
+        exe = shutil.which("codex")
+        if not exe:
+            raise FileNotFoundError("codex CLI not found on PATH")
+        concise_prompt = f"{prompt}\nRespond concisely in <=3 sentences without running shell commands."
+        proc = subprocess.run(
+            [exe, "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only", concise_prompt],
+            input="",
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=self.timeout_s,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(f"codex exec failed (rc={proc.returncode}): {proc.stderr.strip()[:200]}")
+        out = proc.stdout.strip()
+        return out, max(1, len(prompt) // 4), max(1, len(out) // 4)
+
+    def _call_claude_cli(self, prompt: str) -> tuple[str, int, int]:
+        exe = shutil.which("claude")
+        if not exe:
+            raise FileNotFoundError("claude CLI not found on PATH")
+        proc = subprocess.run(
+            [exe, "-p", prompt],
+            input="",
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=self.timeout_s,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(f"claude -p failed (rc={proc.returncode}): {proc.stderr.strip()[:200]}")
+        out = proc.stdout.strip()
+        return out, max(1, len(prompt) // 4), max(1, len(out) // 4)
 
     def _call_cloud_openai_compat(self, prompt: str) -> tuple[str, int, int]:
         if not self.cloud_base_url or not self.cloud_api_key:
