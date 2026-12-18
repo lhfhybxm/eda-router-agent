@@ -1,0 +1,37 @@
+{
+  "case_id": "TC-03",
+  "name": "多路工业接口光耦隔离与ESD保护板",
+  "weight": 0.20,
+  "category": "normal_isolation",
+  "description": "验证跨电压域隔离边界审查、多路光耦限流计算与去耦电容降额检查。",
+  "subtasks": [
+    { "task_type": "intent_classify", "prompt": "Parse dual-channel isolated IO specification" },
+    { "task_type": "topology_synthesis", "prompt": "Synthesize 24V-to-3.3V dual optocoupler isolated input board" },
+    { "task_type": "margin_audit", "prompt": "Verify primary/secondary isolation and 24V cap derating" }
+  ],
+  "circuit": {
+    "rails": { "VDD_3V3": 3.3, "VIN_24V": 24.0, "GND_ISO": 0.0, "GND_24V": 0.0 },
+    "isolated_domains": [
+      {
+        "name": "ISO_24V_TO_3V3",
+        "primary_nets": ["VIN_24V", "GND_24V", "CH1_ANODE", "CH2_ANODE"],
+        "secondary_nets": ["VDD_3V3", "GND_ISO", "MCU_IN1", "MCU_IN2"]
+      }
+    ],
+    "components": [
+      { "ref": "U1", "type": "ic", "part": "STM32G030", "power_pins": ["VDD"], "gnd_pins": ["VSS"] },
+      { "ref": "U2", "type": "optocoupler", "part": "EL817", "anode_pin": "1", "cathode_pin": "2", "vf": 1.2 },
+      { "ref": "C1", "type": "capacitor", "value": "100nF", "rated_voltage": 16.0, "pins": ["1", "2"] },
+      { "ref": "C2", "type": "capacitor", "value": "10uF", "rated_voltage": 50.0, "pins": ["1", "2"] },
+      { "ref": "R1", "type": "resistor", "value": "2.4k", "pins": ["1", "2"] }
+    ],
+    "nets": {
+      "VDD_3V3": { "pins": ["U1.VDD", "C1.1"] },
+      "GND_ISO": { "pins": ["U1.VSS", "C1.2", "U2.3"] },
+      "VIN_24V": { "pins": ["C2.1", "R1.1"] },
+      "GND_24V": { "pins": ["C2.2", "U2.2"] },
+      "CH1_ANODE": { "pins": ["R1.2", "U2.1"] },
+      "MCU_IN1": { "pins": ["U2.4", "U1.PA0"] }
+    }
+  }
+}

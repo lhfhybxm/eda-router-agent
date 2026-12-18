@@ -1,0 +1,31 @@
+{
+  "case_id": "TC-02",
+  "name": "Type-C锂电555呼吸灯控制板",
+  "weight": 0.20,
+  "category": "normal_baseline",
+  "description": "对标官方热身赛练习用例：Type-C 5V输入、TP4056锂电池充电管理与NE555呼吸灯驱动电路。",
+  "subtasks": [
+    { "task_type": "cli_doctor", "prompt": "Check lceda-pro bridge readiness" },
+    { "task_type": "intent_classify", "prompt": "Extract TP4056 + NE555 breathing LED constraints" },
+    { "task_type": "topology_synthesis", "prompt": "Synthesize Type-C Li-ion charger and 555 breathing LED schematic" },
+    { "task_type": "margin_audit", "prompt": "Audit electrical safety margins for 555 breathing LED board" }
+  ],
+  "circuit": {
+    "rails": { "VBUS_5V": 5.0, "VBAT": 4.2, "GND": 0.0 },
+    "isolated_domains": [],
+    "components": [
+      { "ref": "U1", "type": "ic", "part": "TP4056", "power_pins": ["VCC"], "gnd_pins": ["GND"] },
+      { "ref": "U2", "type": "ic", "part": "NE555DR", "power_pins": ["VCC"], "gnd_pins": ["GND"] },
+      { "ref": "C1", "type": "capacitor", "value": "10uF", "rated_voltage": 16.0, "pins": ["1", "2"] },
+      { "ref": "C2", "type": "capacitor", "value": "100nF", "rated_voltage": 25.0, "pins": ["1", "2"] },
+      { "ref": "R1", "type": "resistor", "value": "470R", "pins": ["1", "2"] },
+      { "ref": "LED1", "type": "led", "anode_pin": "1", "cathode_pin": "2", "vf": 2.1 }
+    ],
+    "nets": {
+      "VBUS_5V": { "pins": ["U1.VCC", "C1.1"] },
+      "VBAT": { "pins": ["U2.VCC", "C2.1", "R1.1"] },
+      "GND": { "pins": ["U1.GND", "U2.GND", "C1.2", "C2.2", "LED1.2"] },
+      "LED_ANODE": { "pins": ["R1.2", "LED1.1"] }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "case_id": "TC-04",
+  "name": "故障注入工程审查修复与云端断网降级测试",
+  "weight": 0.25,
+  "category": "fault_and_fallback",
+  "description": "异常测试与变更恢复用例：注入缺失去耦电容、电容耐压不足、光耦直连缺限流电阻、跨隔离域共地短路及悬空网络5类缺陷，同时模拟云端API超时触发端侧降级，验证Agent自动定位缺陷、给出修复补丁并在复审后通过。",
+  "simulate_cloud_failure": true,
+  "expected_initial_violations": [
+    "RULE_DECOUPLING",
+    "RULE_CAP_DERATING",
+    "RULE_OPTO_CURRENT_LIMIT",
+    "RULE_ISOLATION_BOUNDARY",
+    "RULE_FLOATING_NET"
+  ],
+  "subtasks": [
+    { "task_type": "margin_audit", "prompt": "Detect injected electrical safety defects" },
+    { "task_type": "fault_repair_plan", "prompt": "Generate repair patch under simulated cloud API outage (fallback to edge local)" },
+    { "task_type": "margin_audit", "prompt": "Re-verify repaired circuit passes all safety margin rules" }
+  ],
+  "circuit": {
+    "rails": { "VCC_5V": 5.0, "GND": 0.0 },
+    "isolated_domains": [
+      {
+        "name": "PWRSW_ISOLATION",
+        "primary_nets": ["VCC_5V", "GND"],
+        "secondary_nets": ["HOST_PWRSW", "GND"]
+      }
+    ],
+    "components": [
+      { "ref": "U1", "type": "ic", "part": "CH32V003F4P6", "power_pins": ["VDD"], "gnd_pins": ["VSS"] },
+      { "ref": "U2", "type": "optocoupler", "part": "PC817C", "anode_pin": "1", "cathode_pin": "2", "vf": 1.2 },
+      { "ref": "C_BAD", "type": "capacitor", "value": "10uF", "rated_voltage": 6.3, "pins": ["1", "2"] }
+    ],
+    "nets": {
+      "VCC_5V": { "pins": ["U1.VDD", "C_BAD.1", "U2.1"] },
+      "GND": { "pins": ["C_BAD.2", "U2.2", "U2.3"] },
+      "VSS_ISO": { "pins": ["U1.VSS"] },
+      "HOST_PWRSW": { "pins": ["U2.4", "J_HOST.1"] }
+    }
+  },
+  "repaired_circuit": {
+    "rails": { "VCC_5V": 5.0, "GND": 0.0, "HOST_GND": 0.0 },
+    "isolated_domains": [
+      {
+        "name": "PWRSW_ISOLATION",
+        "primary_nets": ["VCC_5V", "GND", "OPTO_DRV"],
+        "secondary_nets": ["HOST_PWRSW", "HOST_GND"]
+      }
+    ],
+    "components": [
+      { "ref": "U1", "type": "ic", "part": "CH32V003F4P6", "power_pins": ["VDD"], "gnd_pins": ["VSS"] },
+      { "ref": "U2", "type": "optocoupler", "part": "PC817C", "anode_pin": "1", "cathode_pin": "2", "vf": 1.2 },
+      { "ref": "C_FIXED", "type": "capacitor", "value": "10uF", "rated_voltage": 25.0, "pins": ["1", "2"] },
+      { "ref": "C_DEC", "type": "capacitor", "value": "100nF", "rated_voltage": 25.0, "pins": ["1", "2"] },
+      { "ref": "R_LIM", "type": "resistor", "value": "470R", "pins": ["1", "2"] }
+    ],
+    "nets": {
+      "VCC_5V": { "pins": ["U1.VDD", "C_FIXED.1", "C_DEC.1", "R_LIM.1"] },
+      "GND": { "pins": ["U1.VSS", "C_FIXED.2", "C_DEC.2", "U2.2"] },
+      "OPTO_DRV": { "pins": ["R_LIM.2", "U2.1"] },
+      "HOST_PWRSW": { "pins": ["U2.4", "J_HOST.1"] },
+      "HOST_GND": { "pins": ["U2.3", "J_HOST.2"] }
+    }
+  }
+}

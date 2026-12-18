@@ -1,0 +1,113 @@
+{
+  "case_id": "TC-01",
+  "name": "SV7小主机智能电源守护板 (PowerGuard)",
+  "weight": 0.35,
+  "category": "normal_end_to_end",
+  "description": "面向SV7迷你小主机的来电自动开机与电源状态守护板：上电延时2~5秒、USB 5V开机态检测防误触、PC817光耦隔离触发主板PWRSW、CH32V003硬件看门狗与Type-C串口调试/远程硬重启接口、双模式拨码开关。",
+  "requirements": {
+    "delay_seconds": [2.0, 5.0],
+    "isolation": true,
+    "sense_usb_5v": true,
+    "watchdog_support": true,
+    "mode_switch": true
+  },
+  "subtasks": [
+    { "task_type": "cli_doctor", "prompt": "Check lceda-pro bridge readiness" },
+    { "task_type": "intent_classify", "prompt": "Extract SV7 PowerGuard electrical constraints and isolation domains" },
+    { "task_type": "cli_doc_search", "prompt": "Query SCH_SourcePrimitiveComponent API signature" },
+    { "task_type": "topology_synthesis", "prompt": "Synthesize SV7 PowerGuard schematic with CH32V003, PC817 isolation, USB 5V sense, delay RC/MCU timer, and mode DIP switch" },
+    { "task_type": "margin_audit", "prompt": "Audit electrical safety margins for SV7 PowerGuard" },
+    { "task_type": "export_bom", "prompt": "Export BOM and netlist evidence" }
+  ],
+  "circuit": {
+    "rails": {
+      "VCC_5V": 5.0,
+      "VCC_3V3": 3.3,
+      "USB_SENSE_5V": 5.0,
+      "GND": 0.0,
+      "HOST_GND": 0.0
+    },
+    "isolated_domains": [
+      {
+        "name": "PWRSW_ISOLATION",
+        "primary_nets": ["VCC_5V", "VCC_3V3", "GND", "OPTO_DRV", "MCU_PWR_TRIG"],
+        "secondary_nets": ["HOST_PWRSW", "HOST_GND"]
+      }
+    ],
+    "components": [
+      {
+        "ref": "U1",
+        "type": "ic",
+        "part": "CH32V003F4P6",
+        "power_pins": ["VDD"],
+        "gnd_pins": ["VSS"]
+      },
+      {
+        "ref": "U2",
+        "type": "ic",
+        "part": "AMS1117-3.3",
+        "power_pins": ["IN", "OUT"],
+        "gnd_pins": ["GND"]
+      },
+      {
+        "ref": "U3",
+        "type": "optocoupler",
+        "part": "PC817C",
+        "anode_pin": "1",
+        "cathode_pin": "2",
+        "vf": 1.2
+      },
+      {
+        "ref": "C1",
+        "type": "capacitor",
+        "value": "100nF",
+        "rated_voltage": 25.0,
+        "pins": ["1", "2"]
+      },
+      {
+        "ref": "C2",
+        "type": "capacitor",
+        "value": "10uF",
+        "rated_voltage": 16.0,
+        "pins": ["1", "2"]
+      },
+      {
+        "ref": "C3",
+        "type": "capacitor",
+        "value": "100nF",
+        "rated_voltage": 25.0,
+        "pins": ["1", "2"]
+      },
+      {
+        "ref": "R1",
+        "type": "resistor",
+        "value": "470R",
+        "pins": ["1", "2"]
+      },
+      {
+        "ref": "R2",
+        "type": "resistor",
+        "value": "1k",
+        "pins": ["1", "2"]
+      },
+      {
+        "ref": "LED1",
+        "type": "led",
+        "part": "LED_GREEN_0603",
+        "anode_pin": "1",
+        "cathode_pin": "2",
+        "vf": 2.0
+      }
+    ],
+    "nets": {
+      "VCC_5V": { "pins": ["U2.IN", "C2.1", "R2.1"] },
+      "VCC_3V3": { "pins": ["U2.OUT", "U1.VDD", "C1.1", "C3.1", "R1.1"] },
+      "GND": { "pins": ["U1.VSS", "U2.GND", "C1.2", "C2.2", "C3.2", "U3.2", "LED1.2"] },
+      "OPTO_DRV": { "pins": ["R1.2", "U3.1"] },
+      "PWR_LED_NODE": { "pins": ["R2.2", "LED1.1"] },
+      "HOST_PWRSW": { "pins": ["U3.4", "J_HOST.1"] },
+      "HOST_GND": { "pins": ["U3.3", "J_HOST.2"] },
+      "USB_SENSE_5V": { "pins": ["J_USB.1", "R_DIV.1"] }
+    }
+  }
+}
