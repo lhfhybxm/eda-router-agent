@@ -8,17 +8,18 @@
 ## 一、60~90秒录屏分镜脚本（推荐发B站/小红书/抖音）
 
 1. **0~10秒（开场痛点）**：口播或字幕说明「NAS/小主机停电后不会自动开机？今天直接用自己写的端云协同Agent驱动嘉立创EDA专业版CLI，自动生成一块SV7智能电源守护板」。
-2. **10~30秒（真实命令行运行过程）**：录屏展示在仓库目录执行：
+1. **10~30秒（真实命令行运行过程）**：录屏展示在仓库目录执行：
    ```powershell
    $env:PYTHONPATH = "src"
    python -m eda_router_agent.cli generate-sv7
+   python -m eda_router_agent.cli layout-sv7-pcb
    ```
-   终端输出18颗真实立创库器件放置、52条正交导线连线、官方DRC零Error与`ElectricalMarginAuditor`100分通过日志。
-3. **30~55秒（嘉立创EDA专业版实时画面）**：切到嘉立创EDA专业版`4.1.128`界面展示刚生成的`SV7智能电源守护板`（[sv7_powerguard_sch.png](../artifacts/sv7_powerguard/sv7_powerguard_sch.png)），放大讲解三大亮点：
+   终端输出18颗真实立创库器件放置、52条正交导线连线、PCB`16/16`网络100%自动布通、官方DRC`0`违规与`ElectricalMarginAuditor`100分通过日志。
+2. **30~55秒（嘉立创EDA专业版实时画面）**：切到嘉立创EDA专业版`4.1.128`界面展示刚生成的`SV7智能电源守护板`原理图([sv7_powerguard_sch.png](../artifacts/sv7_powerguard/sv7_powerguard_sch.png))与PCB 2D渲染图([sv7_powerguard_pcb_2d.png](../artifacts/sv7_powerguard/sv7_powerguard_pcb_2d.png))，放大讲解三大亮点：
    - Type-C供电 + `AMS1117-3.3` + `CH32V003F4P6`延时2~5秒触发；
    - `R3/R4`分压检测主机USB 5V状态，**已开机时不误触发**；
    - `PC817C`光耦把`HOST_PWRSW/HOST_GND`与板载电源彻底隔离，并带`SW1`看门狗模式切换与`J3`调试口。
-4. **55~75秒（导出BOM与一键导入PCB）**：展示自动导出的[sv7_powerguard_bom.csv](../artifacts/sv7_powerguard/sv7_powerguard_bom.csv)及已同步导入18颗封装飞线的`PCB2`画布，结尾附上GitHub仓库地址。
+3. **55~75秒（制造导出与多模型对比）**：展示自动导出的BOM([sv7_powerguard_bom.csv](../artifacts/sv7_powerguard/sv7_powerguard_bom.csv))、Gerber制造包([sv7_powerguard_gerber.zip](../artifacts/sv7_powerguard/sv7_powerguard_gerber.zip))及4家独立大模型厂商100%通过的实测对比报告([multi_vendor_report.md](../artifacts/benchmarks/multi_vendor_report.md))，结尾附上GitHub仓库地址。
 
 ---
 

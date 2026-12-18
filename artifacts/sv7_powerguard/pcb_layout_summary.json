@@ -1,0 +1,30 @@
+{
+  "eprj3Path": "D:/administrator/files/LCEDA-Pro/projects/SV7智能电源守护板/SV7智能电源守护板.eprj3",
+  "sessionId": "8730a7c2-6d5f-4e70-b3a9-ea2c70990af7",
+  "pcbUuid": "05abbf05a6aeced9",
+  "pcbName": "PCB2",
+  "boardSizeMil": [
+    2000,
+    1400
+  ],
+  "movedCount": 18,
+  "missed": [],
+  "autoRouteResult": {
+    "success": true,
+    "totalNetsCount": 16,
+    "successNetsCount": 16,
+    "failedNets": [],
+    "duration": 59003
+  },
+  "autoRouteError": null,
+  "drcStrictBool": true,
+  "drcErrorCount": 0,
+  "savedFiles": [
+    "sv7_powerguard_pcb.png",
+    "sv7_powerguard_pcb_2d.png",
+    "sv7_powerguard_gerber.zip",
+    "sv7_powerguard_cpl.csv",
+    "pcb_drc_report.json"
+  ],
+  "outDir": "artifacts/sv7_powerguard"
+}

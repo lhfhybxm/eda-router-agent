@@ -82,9 +82,12 @@ python -m eda_router_agent.cli route-demo --simulate-cloud-failure
 python -m eda_router_agent.cli bench --mode dry-run
 # 需先打开嘉立创EDA专业版4.1.70+并处于半离线模式
 python -m eda_router_agent.cli generate-sv7
+python -m eda_router_agent.cli layout-sv7-pcb
+# 在同一套4用例上横向实测多厂商模型
+python -m eda_router_agent.cli bench-vendors --out-dir artifacts/benchmarks
 ```
 
-实机生成产物已归档至[artifacts/sv7_powerguard](artifacts/sv7_powerguard)（含[sv7_powerguard_sch.png](artifacts/sv7_powerguard/sv7_powerguard_sch.png)、[sv7_powerguard_bom.csv](artifacts/sv7_powerguard/sv7_powerguard_bom.csv)、[sv7_powerguard.net](artifacts/sv7_powerguard/sv7_powerguard.net)、[drc_report.json](artifacts/sv7_powerguard/drc_report.json)与[margin_audit_report.json](artifacts/sv7_powerguard/margin_audit_report.json)），配套活动发帖指南见[share-guide-jd-ecard.md](docs/share-guide-jd-ecard.md)。
+实机生成产物已归档至[artifacts/sv7_powerguard](artifacts/sv7_powerguard)（含原理图[sv7_powerguard_sch.png](artifacts/sv7_powerguard/sv7_powerguard_sch.png)、PCB 2D渲染图[sv7_powerguard_pcb_2d.png](artifacts/sv7_powerguard/sv7_powerguard_pcb_2d.png)、布线画布[sv7_powerguard_pcb.png](artifacts/sv7_powerguard/sv7_powerguard_pcb.png)、Gerber制造包[sv7_powerguard_gerber.zip](artifacts/sv7_powerguard/sv7_powerguard_gerber.zip)、坐标文件[sv7_powerguard_cpl.csv](artifacts/sv7_powerguard/sv7_powerguard_cpl.csv)、[sv7_powerguard_bom.csv](artifacts/sv7_powerguard/sv7_powerguard_bom.csv)、[sv7_powerguard.net](artifacts/sv7_powerguard/sv7_powerguard.net)、PCB 0-DRC报告[pcb_drc_report.json](artifacts/sv7_powerguard/pcb_drc_report.json)与电气裕量报告[margin_audit_report.json](artifacts/sv7_powerguard/margin_audit_report.json)），配套活动发帖指南见[share-guide-jd-ecard.md](docs/share-guide-jd-ecard.md)。
 
 ### 3. 运行单元测试
 
@@ -93,15 +96,21 @@ $env:PYTHONPATH = "src"
 python -m unittest discover -s tests -v
 ```
 
-## 六、多模型复现记录表（持续更新）
+## 六、多模型厂商同版本实测对比表
 
-| 策略/模型配置 | 本地模型 | 云端模型 | 加权完赛率 | 总耗时(ms) | 总Token | 降级次数 | 实测备注 |
+同一版本代码、同一套4组测试用例(`TC-01`~`TC-04`)实机运行结果（完整明细见[multi_vendor_report.md](artifacts/benchmarks/multi_vendor_report.md)与[multi_vendor_report.json](artifacts/benchmarks/multi_vendor_report.json)）：
+
+| 模型厂商 | 配置名称 | 模型标识 | 加权完赛率 | 通过用例 | 总耗时(ms) | 总Token | 降级触发 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `hybrid-edge-cloud` | `qwen2.5vl:3b` | 待实测填入 | 100.0%（`dry-run`） | 见`runs/benchmark/report.md` | 0 | 见报告 | 后续补充Ollama与多云端模型实跑日志 |
-| `edge-local-only` | `qwen2.5vl:3b` | 无 | 100.0%（`dry-run`） | 见`runs/benchmark/report.md` | 0 | 见报告 | 离线纯端侧兜底基线 |
+| 阿里通义 | `Alibaba-Qwen (qwen2.5:1.5b)` | `qwen2.5:1.5b` | 100.0% | 4/4 | 6938.13 | 993 | 1 |
+| DeepSeek | `DeepSeek (deepseek-r1:1.5b)` | `deepseek-r1:1.5b` | 100.0% | 4/4 | 7125.97 | 811 | 1 |
+| Meta | `Meta-Llama (llama3.2:3b)` | `llama3.2:3b` | 100.0% | 4/4 | 10855.20 | 953 | 1 |
+| Google | `Google-Gemma (gemma2:2b)` | `gemma2:2b` | 100.0% | 4/4 | 12141.94 | 855 | 1 |
+
+> 注：以上4家独立厂商的`TC-04`降级触发(`1`次)均为测试注入的模拟云端故障降级演练；其余3个正常用例均由对应模型实机直接完成(`0`次意外降级)。仓库亦内建`codex_cli`与`claude_cli`云端宿主适配器并通过单元测试验证。
 
 ## 七、后续开发路线图
 
 - **阶段1（已完成）**：升级`lceda-pro 4.1.128`并完成CLI探测、搭建端云协同路由器、`ElectricalMarginAuditor`电气安全审查器及4用例评测基准。
-- **阶段2（已完成）**：接入`lceda-pro`半离线编辑会话，利用Source API（`SCH_SourcePrimitiveComponent`、`SCH_SourcePin`等）与等待屏障自动生成`TC-01`SV7智能电源守护板`.eprj3`工程、原理图、BOM、网表并同步导入PCB。
-- **阶段3**：跑通Ollama（`qwen2.5vl:3b`/`7b`等）与多家云端大模型在同一版本与同一套测试用例上的实机对比实验，录制演示视频并发布全流程复现日志。
+- **阶段2（已完成）**：接入`lceda-pro`半离线编辑会话，利用Source API完成`TC-01`SV7智能电源守护板原理图、BOM、网表自动生成并通过官方DRC与电气安全裕量审查。
+- **阶段3（已完成）**：完成`SV7`PCB板框(`2000×1400 mil`)、分区布局、自动布线(`16/16` 100%布通、`0`条DRC违规)、2D渲染与Gerber/CPL导出；完成阿里通义、DeepSeek、Meta、Google四家独立模型厂商在同一版本同一套4用例上的实机对比评测并发布完整报告。
