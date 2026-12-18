@@ -72,7 +72,7 @@ class EdgeCloudRouter:
     def __init__(
         self,
         ollama_base_url: str | None = None,
-        edge_model: str = "qwen2.5vl:3b",
+        edge_model: str = "qwen2.5:1.5b",
         cloud_base_url: str | None = None,
         cloud_api_key: str | None = None,
         cloud_model: str = "gpt-4o-mini",
