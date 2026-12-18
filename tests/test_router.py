@@ -44,6 +44,19 @@ class TestEdgeCloudRouter(unittest.TestCase):
         self.assertTrue(result.metrics.fallback_triggered)
         self.assertEqual(result.metrics.executed_tier, TaskTier.DETERMINISTIC.value)
 
+    def test_multi_vendor_provider_dispatch(self) -> None:
+        codex_router = EdgeCloudRouter(policy="cloud_only", cloud_provider="codex_cli", cloud_model="codex-cli")
+        with patch.object(codex_router, "_call_codex_cli", return_value=("codex ok", 10, 5)):
+            r1 = codex_router.execute("topology_synthesis", "route SV7")
+        self.assertEqual(r1.content, "codex ok")
+        self.assertEqual(r1.metrics.provider, "openai-codex-cli")
+
+        claude_router = EdgeCloudRouter(policy="cloud_only", cloud_provider="claude_cli", cloud_model="claude-cli")
+        with patch.object(claude_router, "_call_claude_cli", return_value=("claude ok", 12, 6)):
+            r2 = claude_router.execute("topology_synthesis", "route SV7")
+        self.assertEqual(r2.content, "claude ok")
+        self.assertEqual(r2.metrics.provider, "anthropic-claude-cli")
+
 
 if __name__ == "__main__":
     unittest.main()
