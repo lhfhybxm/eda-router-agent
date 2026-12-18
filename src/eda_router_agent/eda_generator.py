@@ -29,73 +29,83 @@ class SV7ComponentSpec:
 SV7_COMPONENTS: list[SV7ComponentSpec] = [
     SV7ComponentSpec("R5", "C23186", "5.1k", 110, 720, "Type-C CC1下拉电阻"),
     SV7ComponentSpec("R6", "C23186", "5.1k", 110, 620, "Type-C CC2下拉电阻"),
-    SV7ComponentSpec("J1", "C165948", "TYPE-C-16P", 240, 670, "USB-C 5V输入与CC识别"),
-    SV7ComponentSpec("U2", "C6186", "AMS1117-3.3", 450, 700, "5V转3.3V LDO稳压"),
-    SV7ComponentSpec("C2", "C19702", "10uF/25V", 410, 600, "5V电源输入储能电容"),
-    SV7ComponentSpec("C4", "C19702", "10uF/25V", 610, 730, "3.3V电源输出储能电容"),
-    SV7ComponentSpec("C3", "C14663", "100nF/50V", 610, 650, "3.3V电源高频退耦电容"),
-    SV7ComponentSpec("C1", "C14663", "100nF/50V", 220, 320, "MCU VDD局部去耦电容"),
-    SV7ComponentSpec("R3", "C25804", "10k", 130, 440, "USB 5V分压上拉采样电阻"),
-    SV7ComponentSpec("R4", "C25804", "10k", 260, 440, "USB 5V分压下拉采样电阻"),
-    SV7ComponentSpec("U1", "C5187096", "CH32V003F4P6", 620, 500, "延时自启与看门狗主控MCU"),
-    SV7ComponentSpec("R2", "C21190", "1k", 430, 320, "状态LED限流电阻"),
-    SV7ComponentSpec("LED1", "C72043", "LED_GREEN", 580, 320, "守护板状态指示灯"),
-    SV7ComponentSpec("SW1", "C318884", "MODE_SW", 760, 320, "纯延时/看门狗模式切换键"),
-    SV7ComponentSpec("R1", "C23179", "470R", 830, 700, "PC817C光耦限流电阻"),
-    SV7ComponentSpec("U3", "C694856", "PC817C", 1010, 700, "PWRSW电气隔离光耦"),
-    SV7ComponentSpec("J2", "C124375", "HOST_PWRSW", 1020, 570, "SV7主板开机排针"),
-    SV7ComponentSpec("J3", "C124378", "DEBUG_SENSE_1x4P", 1020, 360, "USB 5V采样与SWIO调试接口"),
+    SV7ComponentSpec("J1", "C165948", "TYPE-C-16P", 250, 650, "USB-C 5V供电与免烧录器ISP数据口"),
+    SV7ComponentSpec("C2", "C19702", "10uF/10V", 430, 720, "5V电源输入储能电容"),
+    SV7ComponentSpec("C1", "C14663", "100nF/50V", 430, 600, "5V电源高频退耦电容"),
+    SV7ComponentSpec("C3", "C14663", "100nF/50V", 430, 480, "CH552G内部V33稳压退耦电容"),
+    SV7ComponentSpec("R7", "C25804", "10k", 140, 360, "USB ISP下载上拉电阻"),
+    SV7ComponentSpec("SW2", "C318884", "BOOT_SW", 280, 360, "免烧录器USB ISP下载按键"),
+    SV7ComponentSpec("R3", "C25804", "10k", 140, 460, "USB 5V分压上拉采样电阻"),
+    SV7ComponentSpec("R4", "C25804", "10k", 280, 460, "USB 5V分压下拉采样电阻"),
+    SV7ComponentSpec("U1", "C111292", "CH552G", 640, 560, "内置USB Bootloader自启与看门狗主控MCU"),
+    SV7ComponentSpec("R2", "C21190", "1k", 480, 340, "状态LED限流电阻"),
+    SV7ComponentSpec("LED1", "C2286", "KT-0603R", 620, 340, "守护板红光高亮状态指示灯"),
+    SV7ComponentSpec("SW1", "C318884", "MODE_SW", 770, 340, "纯延时/看门狗模式切换键"),
+    SV7ComponentSpec("R1", "C23179", "470R", 880, 690, "PC817C光耦限流电阻"),
+    SV7ComponentSpec("U3", "C694856", "PC817C", 1020, 690, "PWRSW电气隔离光耦"),
+    SV7ComponentSpec("J2", "C124375", "HOST_PWRSW", 1020, 540, "SV7主板开机排针"),
+    SV7ComponentSpec("J3", "C124378", "SENSE_UART_1x4P", 1020, 380, "USB 5V采样与UART调试排针"),
 ]
 
 
 SV7_PIN_CONNECTIONS: list[dict[str, str]] = [
-    # Type-C power input and CC pull-downs
+    # Type-C power, shield, CC pull-downs, and USB 2.0 D+/D- for CH552G ISP
     {"designator": "J1", "pinNumber": "A1B12", "net": "GND", "flagType": "Ground"},
     {"designator": "J1", "pinNumber": "B1A12", "net": "GND", "flagType": "Ground"},
+    {"designator": "J1", "pinNumber": "1", "net": "GND", "flagType": "Ground"},
+    {"designator": "J1", "pinNumber": "2", "net": "GND", "flagType": "Ground"},
+    {"designator": "J1", "pinNumber": "3", "net": "GND", "flagType": "Ground"},
+    {"designator": "J1", "pinNumber": "4", "net": "GND", "flagType": "Ground"},
     {"designator": "J1", "pinNumber": "A4B9", "net": "VCC_5V", "flagType": "Power"},
     {"designator": "J1", "pinNumber": "B4A9", "net": "VCC_5V", "flagType": "Power"},
     {"designator": "J1", "pinNumber": "A5", "net": "USB_CC1"},
     {"designator": "J1", "pinNumber": "B5", "net": "USB_CC2"},
+    {"designator": "J1", "pinNumber": "A6", "net": "USB_DP"},
+    {"designator": "J1", "pinNumber": "B6", "net": "USB_DP"},
+    {"designator": "J1", "pinNumber": "A7", "net": "USB_DM"},
+    {"designator": "J1", "pinNumber": "B7", "net": "USB_DM"},
     {"designator": "R5", "pinNumber": "1", "net": "USB_CC1"},
     {"designator": "R5", "pinNumber": "2", "net": "GND", "flagType": "Ground"},
     {"designator": "R6", "pinNumber": "1", "net": "USB_CC2"},
     {"designator": "R6", "pinNumber": "2", "net": "GND", "flagType": "Ground"},
-    # 5V -> 3.3V LDO & decoupling
-    {"designator": "U2", "pinNumber": "1", "net": "GND", "flagType": "Ground"},
-    {"designator": "U2", "pinNumber": "3", "net": "VCC_5V", "flagType": "Power"},
-    {"designator": "U2", "pinNumber": "2", "net": "VCC_3V3", "flagType": "Power"},
-    {"designator": "U2", "pinNumber": "4", "net": "VCC_3V3", "flagType": "Power"},
+    # 5V & CH552G internal 3.3V LDO decoupling
     {"designator": "C2", "pinNumber": "1", "net": "VCC_5V", "flagType": "Power"},
     {"designator": "C2", "pinNumber": "2", "net": "GND", "flagType": "Ground"},
-    {"designator": "C4", "pinNumber": "1", "net": "VCC_3V3", "flagType": "Power"},
-    {"designator": "C4", "pinNumber": "2", "net": "GND", "flagType": "Ground"},
+    {"designator": "C1", "pinNumber": "1", "net": "VCC_5V", "flagType": "Power"},
+    {"designator": "C1", "pinNumber": "2", "net": "GND", "flagType": "Ground"},
     {"designator": "C3", "pinNumber": "1", "net": "VCC_3V3", "flagType": "Power"},
     {"designator": "C3", "pinNumber": "2", "net": "GND", "flagType": "Ground"},
-    {"designator": "C1", "pinNumber": "1", "net": "VCC_3V3", "flagType": "Power"},
-    {"designator": "C1", "pinNumber": "2", "net": "GND", "flagType": "Ground"},
-    # USB 5V host power-state sense resistor divider (5V -> 2.5V ADC)
+    # USB ISP Bootloader strap (hold SW2 during Type-C plug-in pulls UDP via 10k to V33)
+    {"designator": "R7", "pinNumber": "1", "net": "VCC_3V3", "flagType": "Power"},
+    {"designator": "R7", "pinNumber": "2", "net": "BOOT_PULLUP"},
+    {"designator": "SW2", "pinNumber": "1", "net": "BOOT_PULLUP"},
+    {"designator": "SW2", "pinNumber": "3", "net": "USB_DP"},
+    # USB 5V host power-state sense resistor divider (5V -> 2.5V AIN1)
     {"designator": "R3", "pinNumber": "1", "net": "USB_SENSE_5V"},
     {"designator": "R3", "pinNumber": "2", "net": "USB_ADC_DIV"},
     {"designator": "R4", "pinNumber": "1", "net": "USB_ADC_DIV"},
     {"designator": "R4", "pinNumber": "2", "net": "GND", "flagType": "Ground"},
-    # CH32V003 MCU power & functional IO
-    {"designator": "U1", "pinNumber": "9", "net": "VCC_3V3", "flagType": "Power"},
-    {"designator": "U1", "pinNumber": "7", "net": "GND", "flagType": "Ground"},
-    {"designator": "U1", "pinNumber": "14", "net": "USB_ADC_DIV"},
-    {"designator": "U1", "pinNumber": "15", "net": "MCU_OPTO_TRIG"},
-    {"designator": "U1", "pinNumber": "16", "net": "MODE_SEL"},
-    {"designator": "U1", "pinNumber": "17", "net": "LED_STATUS_DRV"},
-    {"designator": "U1", "pinNumber": "18", "net": "SWIO"},
-    {"designator": "U1", "pinNumber": "2", "net": "UART_TX"},
-    # Status LED (R2 + LED1: pin 2 = Anode, pin 1 = Cathode)
+    # CH552G MCU power, USB ISP & functional IO
+    {"designator": "U1", "pinNumber": "15", "net": "VCC_5V", "flagType": "Power"},
+    {"designator": "U1", "pinNumber": "14", "net": "GND", "flagType": "Ground"},
+    {"designator": "U1", "pinNumber": "16", "net": "VCC_3V3", "flagType": "Power"},
+    {"designator": "U1", "pinNumber": "12", "net": "USB_DP"},
+    {"designator": "U1", "pinNumber": "13", "net": "USB_DM"},
+    {"designator": "U1", "pinNumber": "2", "net": "USB_ADC_DIV"},
+    {"designator": "U1", "pinNumber": "3", "net": "MCU_OPTO_TRIG"},
+    {"designator": "U1", "pinNumber": "4", "net": "MODE_SEL"},
+    {"designator": "U1", "pinNumber": "5", "net": "LED_STATUS_DRV"},
+    {"designator": "U1", "pinNumber": "7", "net": "UART_TX"},
+    {"designator": "U1", "pinNumber": "8", "net": "UART_RX"},
+    # Status LED (KT-0603R C2286: pin 1 = Anode A, pin 2 = Cathode K)
     {"designator": "R2", "pinNumber": "1", "net": "LED_STATUS_DRV"},
     {"designator": "R2", "pinNumber": "2", "net": "LED_ANODE"},
-    {"designator": "LED1", "pinNumber": "2", "net": "LED_ANODE"},
-    {"designator": "LED1", "pinNumber": "1", "net": "GND", "flagType": "Ground"},
-    # Mode toggle tactile switch (pulls MODE_SEL to GND when pressed)
+    {"designator": "LED1", "pinNumber": "1", "net": "LED_ANODE"},
+    {"designator": "LED1", "pinNumber": "2", "net": "GND", "flagType": "Ground"},
+    # Mode toggle tactile switch (cross-switch poles 1-3, NOT internally shorted 1-2)
     {"designator": "SW1", "pinNumber": "1", "net": "MODE_SEL"},
-    {"designator": "SW1", "pinNumber": "2", "net": "GND", "flagType": "Ground"},
-    # Optocoupler isolated PWRSW trigger (primary VCC_3V3/MCU_OPTO_TRIG vs secondary HOST_PWRSW/HOST_GND)
+    {"designator": "SW1", "pinNumber": "3", "net": "GND", "flagType": "Ground"},
+    # Optocoupler isolated PWRSW trigger
     {"designator": "R1", "pinNumber": "1", "net": "MCU_OPTO_TRIG"},
     {"designator": "R1", "pinNumber": "2", "net": "OPTO_ANODE"},
     {"designator": "U3", "pinNumber": "1", "net": "OPTO_ANODE"},
@@ -104,22 +114,22 @@ SV7_PIN_CONNECTIONS: list[dict[str, str]] = [
     {"designator": "U3", "pinNumber": "3", "net": "HOST_GND"},
     {"designator": "J2", "pinNumber": "1", "net": "HOST_PWRSW"},
     {"designator": "J2", "pinNumber": "2", "net": "HOST_GND"},
-    # 4-pin USB 5V sense / SWIO / UART debug header
+    # 4-pin USB 5V sense / UART debug header
     {"designator": "J3", "pinNumber": "1", "net": "USB_SENSE_5V"},
-    {"designator": "J3", "pinNumber": "2", "net": "SWIO"},
+    {"designator": "J3", "pinNumber": "2", "net": "UART_RX"},
     {"designator": "J3", "pinNumber": "3", "net": "UART_TX"},
     {"designator": "J3", "pinNumber": "4", "net": "GND", "flagType": "Ground"},
 ]
 
 
 def build_sv7_auditor_circuit() -> dict[str, Any]:
-    """Build normalized circuit model matching SV7_COMPONENTS & SV7_PIN_CONNECTIONS."""
+    """Build normalized circuit model matching V2 CH552G SV7_COMPONENTS & SV7_PIN_CONNECTIONS."""
     return {
         "rails": {
             "VCC_5V": 5.0,
             "VCC_3V3": 3.3,
-            "MCU_OPTO_TRIG": 3.3,
-            "LED_STATUS_DRV": 3.3,
+            "MCU_OPTO_TRIG": 5.0,
+            "LED_STATUS_DRV": 5.0,
             "USB_SENSE_5V": 5.0,
             "GND": 0.0,
             "HOST_GND": 0.0,
@@ -132,36 +142,58 @@ def build_sv7_auditor_circuit() -> dict[str, Any]:
             }
         ],
         "components": [
-            {"ref": "U1", "type": "ic", "part": "CH32V003F4P6", "power_pins": ["VDD"], "gnd_pins": ["VSS"]},
-            {"ref": "U2", "type": "ic", "part": "AMS1117-3.3", "power_pins": ["VIN", "VOUT"], "gnd_pins": ["GND"]},
+            {"ref": "U1", "type": "ic", "part": "CH552G", "power_pins": ["VCC", "V33"], "gnd_pins": ["GND"]},
             {"ref": "U3", "type": "optocoupler", "part": "PC817C", "anode_pin": "1", "cathode_pin": "2", "vf": 1.2},
             {"ref": "C1", "type": "capacitor", "value": "100nF", "rated_voltage": 50.0, "pins": ["1", "2"]},
-            {"ref": "C2", "type": "capacitor", "value": "10uF", "rated_voltage": 25.0, "pins": ["1", "2"]},
+            {"ref": "C2", "type": "capacitor", "value": "10uF", "rated_voltage": 10.0, "pins": ["1", "2"]},
             {"ref": "C3", "type": "capacitor", "value": "100nF", "rated_voltage": 50.0, "pins": ["1", "2"]},
-            {"ref": "C4", "type": "capacitor", "value": "10uF", "rated_voltage": 25.0, "pins": ["1", "2"]},
             {"ref": "R1", "type": "resistor", "value": "470R", "pins": ["1", "2"]},
             {"ref": "R2", "type": "resistor", "value": "1k", "pins": ["1", "2"]},
             {"ref": "R3", "type": "resistor", "value": "10k", "pins": ["1", "2"]},
             {"ref": "R4", "type": "resistor", "value": "10k", "pins": ["1", "2"]},
             {"ref": "R5", "type": "resistor", "value": "5.1k", "pins": ["1", "2"]},
             {"ref": "R6", "type": "resistor", "value": "5.1k", "pins": ["1", "2"]},
-            {"ref": "LED1", "type": "led", "part": "LED_GREEN_0603", "anode_pin": "2", "cathode_pin": "1", "vf": 2.0},
+            {"ref": "R7", "type": "resistor", "value": "10k", "pins": ["1", "2"]},
+            {"ref": "LED1", "type": "led", "part": "KT-0603R", "anode_pin": "1", "cathode_pin": "2", "vf": 2.0},
         ],
         "nets": {
-            "VCC_5V": {"pins": ["J1.A4B9", "J1.B4A9", "U2.VIN", "C2.1"]},
-            "VCC_3V3": {"pins": ["U2.VOUT", "U1.VDD", "C1.1", "C3.1", "C4.1"]},
-            "GND": {"pins": ["J1.A1B12", "J1.B1A12", "R5.2", "R6.2", "U2.GND", "C1.2", "C2.2", "C3.2", "C4.2", "R4.2", "U1.VSS", "LED1.1", "SW1.2", "U3.2", "J3.4"]},
+            "VCC_5V": {"pins": ["J1.A4B9", "J1.B4A9", "U1.VCC", "C1.1", "C2.1"]},
+            "VCC_3V3": {"pins": ["U1.V33", "C3.1", "R7.1"]},
+            "GND": {
+                "pins": [
+                    "J1.A1B12",
+                    "J1.B1A12",
+                    "J1.1",
+                    "J1.2",
+                    "J1.3",
+                    "J1.4",
+                    "R5.2",
+                    "R6.2",
+                    "C1.2",
+                    "C2.2",
+                    "C3.2",
+                    "R4.2",
+                    "U1.GND",
+                    "LED1.2",
+                    "SW1.3",
+                    "U3.2",
+                    "J3.4",
+                ]
+            },
             "USB_CC1": {"pins": ["J1.A5", "R5.1"]},
             "USB_CC2": {"pins": ["J1.B5", "R6.1"]},
+            "USB_DP": {"pins": ["J1.A6", "J1.B6", "SW2.3", "U1.12"]},
+            "USB_DM": {"pins": ["J1.A7", "J1.B7", "U1.13"]},
+            "BOOT_PULLUP": {"pins": ["R7.2", "SW2.1"]},
             "USB_SENSE_5V": {"pins": ["J3.1", "R3.1"]},
-            "USB_ADC_DIV": {"pins": ["R3.2", "R4.1", "U1.14"]},
-            "MCU_OPTO_TRIG": {"pins": ["U1.15", "R1.1"]},
+            "USB_ADC_DIV": {"pins": ["R3.2", "R4.1", "U1.2"]},
+            "MCU_OPTO_TRIG": {"pins": ["U1.3", "R1.1"]},
             "OPTO_ANODE": {"pins": ["R1.2", "U3.1"]},
-            "MODE_SEL": {"pins": ["U1.16", "SW1.1"]},
-            "LED_STATUS_DRV": {"pins": ["U1.17", "R2.1"]},
-            "LED_ANODE": {"pins": ["R2.2", "LED1.2"]},
-            "SWIO": {"pins": ["U1.18", "J3.2"]},
-            "UART_TX": {"pins": ["U1.2", "J3.3"]},
+            "MODE_SEL": {"pins": ["U1.4", "SW1.1"]},
+            "LED_STATUS_DRV": {"pins": ["U1.5", "R2.1"]},
+            "LED_ANODE": {"pins": ["R2.2", "LED1.1"]},
+            "UART_TX": {"pins": ["U1.7", "J3.3"]},
+            "UART_RX": {"pins": ["U1.8", "J3.2"]},
             "HOST_PWRSW": {"pins": ["U3.4", "J2.1"]},
             "HOST_GND": {"pins": ["U3.3", "J2.2"]},
         },
@@ -176,12 +208,18 @@ def _decode_b64_to_file(b64_data: str | None, out_path: Path) -> bool:
     return True
 
 
-SV7_PCB_BOARD_MIL = (2000, 1400)
+SV7_PCB_BOARD_MIL = (2165, 1417)
+SV7_MOUNTING_HOLES_MIL: list[tuple[int, int]] = [
+    (140, -140),
+    (2025, -140),
+    (140, -1277),
+    (2025, -1277),
+]
 
 
 @dataclass(frozen=True)
 class SV7PCBPlacement:
-    """PCB footprint coordinate inside the 2000x1400 mil board outline."""
+    """PCB footprint coordinate inside the 2165x1417 mil (55x36mm) board outline."""
 
     designator: str
     x: float
@@ -190,24 +228,24 @@ class SV7PCBPlacement:
 
 
 SV7_PCB_PLACEMENT: list[SV7PCBPlacement] = [
-    SV7PCBPlacement("J1", 220, -700, 0),
-    SV7PCBPlacement("R5", 320, -340, 0),
-    SV7PCBPlacement("R6", 380, -1040, 0),
-    SV7PCBPlacement("C2", 420, -180, 0),
-    SV7PCBPlacement("U2", 590, -380, 0),
-    SV7PCBPlacement("C4", 780, -200, 0),
-    SV7PCBPlacement("C3", 780, -380, 0),
-    SV7PCBPlacement("C1", 800, -640, 0),
-    SV7PCBPlacement("R3", 700, -960, 0),
-    SV7PCBPlacement("R4", 900, -960, 0),
-    SV7PCBPlacement("U1", 1040, -640, 0),
-    SV7PCBPlacement("R2", 620, -1200, 0),
-    SV7PCBPlacement("LED1", 820, -1200, 0),
-    SV7PCBPlacement("SW1", 1140, -1180, 0),
-    SV7PCBPlacement("R1", 1160, -380, 0),
-    SV7PCBPlacement("U3", 1460, -380, 0),
-    SV7PCBPlacement("J2", 1840, -380, 0),
-    SV7PCBPlacement("J3", 1580, -1040, 0),
+    SV7PCBPlacement("J1", 145, -708, 270),
+    SV7PCBPlacement("R5", 420, -480, 0),
+    SV7PCBPlacement("R6", 420, -935, 0),
+    SV7PCBPlacement("C2", 520, -310, 0),
+    SV7PCBPlacement("C1", 720, -310, 0),
+    SV7PCBPlacement("C3", 920, -310, 0),
+    SV7PCBPlacement("U1", 960, -640, 0),
+    SV7PCBPlacement("R7", 620, -950, 0),
+    SV7PCBPlacement("SW2", 620, -1140, 0),
+    SV7PCBPlacement("R3", 1240, -920, 0),
+    SV7PCBPlacement("R4", 1420, -920, 0),
+    SV7PCBPlacement("R2", 920, -1140, 0),
+    SV7PCBPlacement("LED1", 1080, -1140, 0),
+    SV7PCBPlacement("SW1", 1280, -1140, 0),
+    SV7PCBPlacement("R1", 1220, -420, 0),
+    SV7PCBPlacement("U3", 1600, -420, 0),
+    SV7PCBPlacement("J2", 2005, -600, 90),
+    SV7PCBPlacement("J3", 1700, -1140, 0),
 ]
 
 
@@ -415,6 +453,7 @@ def layout_sv7_pcb(
     payload_args = {
         "boardWidth": SV7_PCB_BOARD_MIL[0],
         "boardHeight": SV7_PCB_BOARD_MIL[1],
+        "mountingHoles": [list(h) for h in SV7_MOUNTING_HOLES_MIL],
         "placements": [
             {"designator": p.designator, "x": p.x, "y": p.y, "rotation": p.rotation}
             for p in SV7_PCB_PLACEMENT
@@ -466,6 +505,9 @@ def layout_sv7_pcb(
         "pcbUuid": val.get("pcbUuid"),
         "pcbName": val.get("pcbName"),
         "boardSizeMil": val.get("boardSizeMil"),
+        "j1Final": val.get("j1Final"),
+        "holeIds": val.get("holeIds"),
+        "pourIds": val.get("pourIds"),
         "movedCount": val.get("movedCount"),
         "missed": val.get("missed"),
         "autoRouteResult": val.get("autoRouteResult"),

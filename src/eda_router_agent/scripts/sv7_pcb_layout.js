@@ -1,8 +1,9 @@
 // Executed via `lceda-pro invoke --code-file` (async function body).
 const args = __CLI__.args || {};
 const placements = args.placements || [];
-const boardWidth = Number(args.boardWidth || 2000);
-const boardHeight = Number(args.boardHeight || 1400);
+const mountingHoles = args.mountingHoles || [];
+const boardWidth = Number(args.boardWidth || 2165);
+const boardHeight = Number(args.boardHeight || 1417);
 
 const sleep = (ms) => new Promise((resolve) => eda.sys_Timer.setTimeoutTimer('sv7-pcb-' + Math.random(), ms, resolve));
 
@@ -56,7 +57,30 @@ if (!createdOutline) {
   throw new Error('Failed to create PCB board outline on layer 11');
 }
 
-// 3. Position all 18 footprints cleanly inside (0..boardWidth, 0..-boardHeight).
+// 3. Clean old standalone mounting holes and copper pours before placing components.
+const existingPours = await eda.pcb_PrimitivePour.getAll().catch(() => []);
+if (existingPours && existingPours.length > 0) {
+  const pourIdsDel = existingPours.map((p) => p.getState_PrimitiveId()).filter(Boolean);
+  if (pourIdsDel.length > 0) {
+    await eda.pcb_PrimitivePour.delete(pourIdsDel).catch(() => false);
+  }
+}
+
+const existingPads = await eda.pcb_PrimitivePad.getAll().catch(() => []);
+if (existingPads && existingPads.length > 0) {
+  const holePadIds = existingPads
+    .filter((p) => {
+      const pn = p && typeof p.getState_PadNumber === 'function' ? String(p.getState_PadNumber() || '') : '';
+      return /^H\d+$/.test(pn);
+    })
+    .map((p) => p.getState_PrimitiveId())
+    .filter(Boolean);
+  if (holePadIds.length > 0) {
+    await eda.pcb_PrimitivePad.delete(holePadIds).catch(() => false);
+  }
+}
+
+// 4. Position all footprints cleanly inside (0..boardWidth, 0..-boardHeight).
 const placementByDes = {};
 for (const p of placements) {
   placementByDes[p.designator] = p;
@@ -65,10 +89,15 @@ const compIds = await eda.pcb_PrimitiveComponent.getAllPrimitiveId();
 const comps = await eda.pcb_PrimitiveComponent.get(compIds);
 const moved = [];
 const missed = [];
+let j1CompPid = null;
+let j1Final = null;
 
 for (const c of comps || []) {
   const des = c.getState_Designator();
   const pid = c.getState_PrimitiveId();
+  if (des === 'J1') {
+    j1CompPid = pid;
+  }
   const spec = placementByDes[des];
   if (!spec) {
     missed.push(des);
@@ -82,10 +111,68 @@ for (const c of comps || []) {
   moved.push({ designator: des, x: Number(spec.x), y: Number(spec.y), rotation: Number(spec.rotation || 0) });
 }
 
+// Verify J1 Type-C orientation faces left (-X) and align front shell pins near left edge (x ~ 75 mil).
+if (j1CompPid) {
+  let j1Spec = placementByDes['J1'] || { x: 145, y: -708, rotation: 270 };
+  let curRot = Number(j1Spec.rotation || 270);
+  let curX = Number(j1Spec.x);
+  const curY = Number(j1Spec.y);
+  let j1Pads = await eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(j1CompPid).catch(() => []);
+  const findPadX = (pads, nums) => {
+    for (const p of pads || []) {
+      const pn = p.getState_PadNumber ? String(p.getState_PadNumber()) : '';
+      if (nums.includes(pn)) return Number(p.getState_X());
+    }
+    return null;
+  };
+  let sigX = findPadX(j1Pads, ['A1B12', 'B1A12', 'A4B9']);
+  let frontX = findPadX(j1Pads, ['2', '3']);
+  if (sigX !== null && frontX !== null && frontX >= sigX) {
+    curRot = (curRot + 180) % 360;
+    await eda.pcb_PrimitiveComponent.modify(j1CompPid, { x: curX, y: curY, rotation: curRot });
+    j1Pads = await eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(j1CompPid).catch(() => []);
+    sigX = findPadX(j1Pads, ['A1B12', 'B1A12', 'A4B9']);
+    frontX = findPadX(j1Pads, ['2', '3']);
+  }
+  if (frontX !== null) {
+    const targetFrontX = 95;
+    curX = Math.round((curX + (targetFrontX - frontX)) * 10) / 10;
+    await eda.pcb_PrimitiveComponent.modify(j1CompPid, { x: curX, y: curY, rotation: curRot });
+    j1Pads = await eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(j1CompPid).catch(() => []);
+    sigX = findPadX(j1Pads, ['A1B12', 'B1A12', 'A4B9']);
+    frontX = findPadX(j1Pads, ['2', '3']);
+  }
+  j1Final = { x: curX, y: curY, rotation: curRot, sigX, frontX };
+}
+
+// Create 4 corner non-metallized M2 mounting holes (87 mil = 2.2mm drill, 140 mil pad).
+const holeIds = [];
+for (let i = 0; i < mountingHoles.length; i++) {
+  const h = mountingHoles[i];
+  const pad = await eda.pcb_PrimitivePad.create(
+    12,
+    'H' + (i + 1),
+    Number(h[0]),
+    Number(h[1]),
+    0,
+    ['ELLIPSE', 140, 140],
+    '',
+    ['ROUND', 87],
+    0,
+    0,
+    0,
+    false,
+    0
+  ).catch(() => null);
+  if (pad && typeof pad.getState_PrimitiveId === 'function') {
+    holeIds.push(pad.getState_PrimitiveId());
+  }
+}
+
 await eda.pcb_Document.zoomToBoardOutline().catch(() => false);
 await sleep(600);
 
-// 4. Clear old auto-routed tracks if re-running, then auto-route (best effort).
+// 5. Clear old auto-routed tracks, auto-route, then add Top/Bottom primary-side GND copper pours.
 await eda.pcb_Document.clearRouting().catch(() => false);
 let autoRouteResult = null;
 let autoRouteError = null;
@@ -95,6 +182,34 @@ try {
   autoRouteError = String(e);
 }
 await sleep(800);
+
+const pourIds = [];
+const pourMaxX = Math.max(400, boardWidth - 540);
+const pourPoly = eda.pcb_MathPolygon.createPolygon([
+  25, -25,
+  'L', pourMaxX, -25,
+  pourMaxX, -(boardHeight - 25),
+  25, -(boardHeight - 25),
+  25, -25,
+]);
+for (const layerId of [1, 2]) {
+  const pour = await eda.pcb_PrimitivePour.create(
+    'GND',
+    layerId,
+    pourPoly,
+    'solid',
+    false,
+    'GND_POUR_L' + layerId,
+    layerId,
+    10,
+    false
+  ).catch(() => null);
+  if (pour && typeof pour.getState_PrimitiveId === 'function') {
+    pourIds.push(pour.getState_PrimitiveId());
+  }
+}
+await eda.pcb_PrimitivePour.rebuildAllCopperRegions().catch(() => false);
+await sleep(600);
 
 // 5. Save and run PCB DRC.
 await eda.pcb_Document.save().catch(() => false);
@@ -155,6 +270,9 @@ return {
   pcbUuid: targetPcb.uuid,
   pcbName: targetPcb.name,
   boardSizeMil: [boardWidth, boardHeight],
+  j1Final,
+  holeIds,
+  pourIds,
   movedCount: moved.length,
   missed,
   autoRouteResult,
