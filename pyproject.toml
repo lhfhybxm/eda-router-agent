@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eda-router-agent"
+version = "0.1.0"
+description = "面向嘉立创EDA专业版CLI的端云协同多模型硬件开发闭环Agent与可复现评测框架"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "lhfhybxm" }
+]
+dependencies = []
+
+[project.scripts]
+eda-router-agent = "eda_router_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
