@@ -1,0 +1,21 @@
+{
+  "drcStrictBool": false,
+  "drcVerbose": [
+    {
+      "type": "warn",
+      "rule": "ATTRMATCHCODE",
+      "primitives": [
+        {
+          "primitiveId": "e95c6a24f43070a6",
+          "sheet": "c4e0b1bde5be5d00",
+          "name": "C3($1I8)"
+        },
+        {
+          "primitiveId": "2a3d949585978ec0",
+          "sheet": "c4e0b1bde5be5d00",
+          "name": "C1($1I9)"
+        }
+      ]
+    }
+  ]
+}

@@ -80,7 +80,11 @@ python -m eda_router_agent.cli doc-search SCH_SourcePrimitiveComponent
 python -m eda_router_agent.cli audit benchmarks/cases/tc01_sv7_powerguard.json
 python -m eda_router_agent.cli route-demo --simulate-cloud-failure
 python -m eda_router_agent.cli bench --mode dry-run
+# 需先打开嘉立创EDA专业版4.1.70+并处于半离线模式
+python -m eda_router_agent.cli generate-sv7
 ```
+
+实机生成产物已归档至[artifacts/sv7_powerguard](artifacts/sv7_powerguard)（含[sv7_powerguard_sch.png](artifacts/sv7_powerguard/sv7_powerguard_sch.png)、[sv7_powerguard_bom.csv](artifacts/sv7_powerguard/sv7_powerguard_bom.csv)、[sv7_powerguard.net](artifacts/sv7_powerguard/sv7_powerguard.net)、[drc_report.json](artifacts/sv7_powerguard/drc_report.json)与[margin_audit_report.json](artifacts/sv7_powerguard/margin_audit_report.json)），配套活动发帖指南见[share-guide-jd-ecard.md](docs/share-guide-jd-ecard.md)。
 
 ### 3. 运行单元测试
 
@@ -99,5 +103,5 @@ python -m unittest discover -s tests -v
 ## 七、后续开发路线图
 
 - **阶段1（已完成）**：升级`lceda-pro 4.1.128`并完成CLI探测、搭建端云协同路由器、`ElectricalMarginAuditor`电气安全审查器及4用例评测基准。
-- **阶段2**：接入`lceda-pro`半离线编辑会话，利用Source API（`SCH_SourcePrimitiveComponent`、`SCH_SourcePin`等）与等待屏障自动生成`TC-01`SV7智能电源守护板`.eprj3`工程、原理图、PCB与BOM。
-- **阶段3**：跑通Ollama（`qwen2.5vl:3b`/`7b`）与多家云端大模型在同一版本与同一套测试用例上的实机对比实验，录制演示视频并发布全流程复现日志。
+- **阶段2（已完成）**：接入`lceda-pro`半离线编辑会话，利用Source API（`SCH_SourcePrimitiveComponent`、`SCH_SourcePin`等）与等待屏障自动生成`TC-01`SV7智能电源守护板`.eprj3`工程、原理图、BOM、网表并同步导入PCB。
+- **阶段3**：跑通Ollama（`qwen2.5vl:3b`/`7b`等）与多家云端大模型在同一版本与同一套测试用例上的实机对比实验，录制演示视频并发布全流程复现日志。
