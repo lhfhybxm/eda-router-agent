@@ -176,6 +176,41 @@ def _decode_b64_to_file(b64_data: str | None, out_path: Path) -> bool:
     return True
 
 
+SV7_PCB_BOARD_MIL = (2000, 1400)
+
+
+@dataclass(frozen=True)
+class SV7PCBPlacement:
+    """PCB footprint coordinate inside the 2000x1400 mil board outline."""
+
+    designator: str
+    x: float
+    y: float
+    rotation: int = 0
+
+
+SV7_PCB_PLACEMENT: list[SV7PCBPlacement] = [
+    SV7PCBPlacement("J1", 220, -700, 0),
+    SV7PCBPlacement("R5", 320, -340, 0),
+    SV7PCBPlacement("R6", 380, -1040, 0),
+    SV7PCBPlacement("C2", 420, -180, 0),
+    SV7PCBPlacement("U2", 590, -380, 0),
+    SV7PCBPlacement("C4", 780, -200, 0),
+    SV7PCBPlacement("C3", 780, -380, 0),
+    SV7PCBPlacement("C1", 800, -640, 0),
+    SV7PCBPlacement("R3", 700, -960, 0),
+    SV7PCBPlacement("R4", 900, -960, 0),
+    SV7PCBPlacement("U1", 1040, -640, 0),
+    SV7PCBPlacement("R2", 620, -1200, 0),
+    SV7PCBPlacement("LED1", 820, -1200, 0),
+    SV7PCBPlacement("SW1", 1140, -1180, 0),
+    SV7PCBPlacement("R1", 1160, -380, 0),
+    SV7PCBPlacement("U3", 1460, -380, 0),
+    SV7PCBPlacement("J2", 1840, -380, 0),
+    SV7PCBPlacement("J3", 1580, -1040, 0),
+]
+
+
 def serialize_sv7_components(
     components: list[SV7ComponentSpec] | None = None,
 ) -> list[dict[str, Any]]:
@@ -355,6 +390,92 @@ def generate_sv7_live(
         "outDir": str(out_dir).replace("\\", "/"),
     }
     (out_dir / "generation_summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    return summary
+
+
+def layout_sv7_pcb(
+    out_dir: Path,
+    runs_dir: Path | None = None,
+    project_friendly_name: str = "SV7智能电源守护板",
+    eprj3_path: Path | None = None,
+) -> dict[str, Any]:
+    """Create board outline, place all 18 footprints, auto-route, check DRC, and export 2D/3D/Gerber/CPL."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    bridge = EasyEDACLIBridge(runs_dir=runs_dir or Path("runs/sv7_pcb"), timeout_s=180)
+    session_id, resolved_eprj3 = _ensure_eprj3_and_open_session(
+        bridge=bridge,
+        project_friendly_name=project_friendly_name,
+        project_name=None,
+        eprj3_path=eprj3_path,
+    )
+    script_path = Path(__file__).resolve().parent / "scripts" / "sv7_pcb_layout.js"
+    payload_args = {
+        "boardWidth": SV7_PCB_BOARD_MIL[0],
+        "boardHeight": SV7_PCB_BOARD_MIL[1],
+        "placements": [
+            {"designator": p.designator, "x": p.x, "y": p.y, "rotation": p.rotation}
+            for p in SV7_PCB_PLACEMENT
+        ],
+    }
+    res = bridge.invoke_code_file(
+        session_id=session_id,
+        code_file=script_path,
+        args_obj=payload_args,
+        timeout_ms=180000,
+    )
+    if not res.ok:
+        raise RuntimeError(f"sv7_pcb_layout.js failed: {json.dumps(res.raw, ensure_ascii=False)}")
+
+    val = res.raw.get("value") or {}
+    art = val.get("artifacts") or {}
+    saved_files: list[str] = []
+
+    if _decode_b64_to_file(art.get("pcbCanvasPngBase64"), out_dir / "sv7_powerguard_pcb.png"):
+        saved_files.append("sv7_powerguard_pcb.png")
+    if _decode_b64_to_file(art.get("pcb2dPngBase64"), out_dir / "sv7_powerguard_pcb_2d.png"):
+        saved_files.append("sv7_powerguard_pcb_2d.png")
+    if _decode_b64_to_file(art.get("pcb3dPngBase64"), out_dir / "sv7_powerguard_pcb_3d.png"):
+        saved_files.append("sv7_powerguard_pcb_3d.png")
+    gerber_name = art.get("gerberName") or "sv7_powerguard_gerber.zip"
+    if not gerber_name.lower().endswith(".zip"):
+        gerber_name += ".zip"
+    if _decode_b64_to_file(art.get("gerberZipBase64"), out_dir / gerber_name):
+        saved_files.append(gerber_name)
+    cpl_name = art.get("cplName") or "sv7_powerguard_cpl.csv"
+    if not cpl_name.lower().endswith(".csv"):
+        cpl_name += ".csv"
+    if _decode_b64_to_file(art.get("cplBase64"), out_dir / cpl_name):
+        saved_files.append(cpl_name)
+
+    pcb_drc = {
+        "drcStrictBool": val.get("drcStrictBool"),
+        "drcVerbose": val.get("drcVerbose"),
+    }
+    (out_dir / "pcb_drc_report.json").write_text(
+        json.dumps(pcb_drc, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    saved_files.append("pcb_drc_report.json")
+
+    summary = {
+        "eprj3Path": resolved_eprj3,
+        "sessionId": session_id,
+        "pcbUuid": val.get("pcbUuid"),
+        "pcbName": val.get("pcbName"),
+        "boardSizeMil": val.get("boardSizeMil"),
+        "movedCount": val.get("movedCount"),
+        "missed": val.get("missed"),
+        "autoRouteResult": val.get("autoRouteResult"),
+        "autoRouteError": val.get("autoRouteError"),
+        "drcStrictBool": val.get("drcStrictBool"),
+        "drcErrorCount": len(val.get("drcVerbose", [])) if isinstance(val.get("drcVerbose"), list) else -1,
+        "savedFiles": saved_files,
+        "outDir": str(out_dir).replace("\\", "/"),
+    }
+    (out_dir / "pcb_layout_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
