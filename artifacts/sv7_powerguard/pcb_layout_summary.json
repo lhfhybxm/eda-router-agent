@@ -1,20 +1,37 @@
 {
   "eprj3Path": "D:/administrator/files/LCEDA-Pro/projects/SV7智能电源守护板/SV7智能电源守护板.eprj3",
   "sessionId": "8730a7c2-6d5f-4e70-b3a9-ea2c70990af7",
-  "pcbUuid": "05abbf05a6aeced9",
-  "pcbName": "PCB2",
+  "pcbUuid": "c8528c4001d252d3",
+  "pcbName": "PCB3",
   "boardSizeMil": [
-    2000,
-    1400
+    2165,
+    1417
+  ],
+  "j1Final": {
+    "x": 192.4,
+    "y": -708,
+    "rotation": 270,
+    "sigX": 289.8,
+    "frontX": 95
+  },
+  "holeIds": [
+    "1468b7492a83951a",
+    "bf6235c989edee51",
+    "c1a714cc174bbf19",
+    "b086dd2e10449986"
+  ],
+  "pourIds": [
+    "c792257b453a2ffc",
+    "4d8f73f4ef31eb2e"
   ],
   "movedCount": 18,
   "missed": [],
   "autoRouteResult": {
     "success": true,
-    "totalNetsCount": 16,
-    "successNetsCount": 16,
+    "totalNetsCount": 19,
+    "successNetsCount": 19,
     "failedNets": [],
-    "duration": 59003
+    "duration": 51504
   },
   "autoRouteError": null,
   "drcStrictBool": true,

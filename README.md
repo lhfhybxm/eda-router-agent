@@ -85,9 +85,11 @@ python -m eda_router_agent.cli generate-sv7
 python -m eda_router_agent.cli layout-sv7-pcb
 # 在同一套4用例上横向实测多厂商模型
 python -m eda_router_agent.cli bench-vendors --out-dir artifacts/benchmarks
+# 生成配套水密3D外壳STL（单件滑入壳+双壳螺丝版）与多视角预览图
+python -m eda_router_agent.cli build-sv7-enclosure --out-dir artifacts/sv7_powerguard/enclosure
 ```
 
-实机生成产物已归档至[artifacts/sv7_powerguard](artifacts/sv7_powerguard)（含原理图[sv7_powerguard_sch.png](artifacts/sv7_powerguard/sv7_powerguard_sch.png)、PCB 2D渲染图[sv7_powerguard_pcb_2d.png](artifacts/sv7_powerguard/sv7_powerguard_pcb_2d.png)、布线画布[sv7_powerguard_pcb.png](artifacts/sv7_powerguard/sv7_powerguard_pcb.png)、Gerber制造包[sv7_powerguard_gerber.zip](artifacts/sv7_powerguard/sv7_powerguard_gerber.zip)、坐标文件[sv7_powerguard_cpl.csv](artifacts/sv7_powerguard/sv7_powerguard_cpl.csv)、[sv7_powerguard_bom.csv](artifacts/sv7_powerguard/sv7_powerguard_bom.csv)、[sv7_powerguard.net](artifacts/sv7_powerguard/sv7_powerguard.net)、PCB 0-DRC报告[pcb_drc_report.json](artifacts/sv7_powerguard/pcb_drc_report.json)与电气裕量报告[margin_audit_report.json](artifacts/sv7_powerguard/margin_audit_report.json)），配套活动发帖指南见[share-guide-jd-ecard.md](docs/share-guide-jd-ecard.md)。
+实机生成产物已归档至[artifacts/sv7_powerguard](artifacts/sv7_powerguard)（含原理图[sv7_powerguard_sch.png](artifacts/sv7_powerguard/sv7_powerguard_sch.png)、PCB 2D渲染图[sv7_powerguard_pcb_2d.png](artifacts/sv7_powerguard/sv7_powerguard_pcb_2d.png)、布线画布[sv7_powerguard_pcb.png](artifacts/sv7_powerguard/sv7_powerguard_pcb.png)、Gerber制造包[sv7_powerguard_gerber.zip](artifacts/sv7_powerguard/sv7_powerguard_gerber.zip)、坐标文件[sv7_powerguard_cpl.csv](artifacts/sv7_powerguard/sv7_powerguard_cpl.csv)、[sv7_powerguard_bom.csv](artifacts/sv7_powerguard/sv7_powerguard_bom.csv)、[sv7_powerguard.net](artifacts/sv7_powerguard/sv7_powerguard.net)、PCB 0-DRC报告[pcb_drc_report.json](artifacts/sv7_powerguard/pcb_drc_report.json)与电气裕量报告[margin_audit_report.json](artifacts/sv7_powerguard/margin_audit_report.json)），配套3D外壳与免烧录器固件见[sv7_case_preview.png](artifacts/sv7_powerguard/enclosure/sv7_case_preview.png)、[sv7_case_unibody.stl](artifacts/sv7_powerguard/enclosure/sv7_case_unibody.stl)及[firmware/sv7_ch552g/README.md](firmware/sv7_ch552g/README.md)，活动发帖指南见[share-guide-jd-ecard.md](docs/share-guide-jd-ecard.md)。
 
 ### 3. 运行单元测试
 
@@ -114,3 +116,4 @@ python -m unittest discover -s tests -v
 - **阶段1（已完成）**：升级`lceda-pro 4.1.128`并完成CLI探测、搭建端云协同路由器、`ElectricalMarginAuditor`电气安全审查器及4用例评测基准。
 - **阶段2（已完成）**：接入`lceda-pro`半离线编辑会话，利用Source API完成`TC-01`SV7智能电源守护板原理图、BOM、网表自动生成并通过官方DRC与电气安全裕量审查。
 - **阶段3（已完成）**：完成`SV7`PCB板框(`2000×1400 mil`)、分区布局、自动布线(`16/16` 100%布通、`0`条DRC违规)、2D渲染与Gerber/CPL导出；完成阿里通义、DeepSeek、Meta、Google四家独立模型厂商在同一版本同一套4用例上的实机对比评测并发布完整报告。
+- **阶段4（已完成）**：升级`SV7`为免外置烧录器可打板V2生产版（换用`CH552G`内置USB ISP+`SW2`引导键、修正Type-C朝左靠边、更换未停产`KT-0603R`、修正轻触开关跨接`1/3`脚、加4颗M2定位孔与初级侧顶底层GND实心覆铜并维持`19/19` 100%布通与`0`条PCB DRC），并配套水密单件/双半3D外壳`.stl`与`CH552G`免烧录器固件。

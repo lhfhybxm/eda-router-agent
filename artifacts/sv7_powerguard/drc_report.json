@@ -6,14 +6,19 @@
       "rule": "ATTRMATCHCODE",
       "primitives": [
         {
-          "primitiveId": "e95c6a24f43070a6",
-          "sheet": "c4e0b1bde5be5d00",
-          "name": "C3($1I8)"
+          "primitiveId": "7c3c37c403613151",
+          "sheet": "35bcf788944a9307",
+          "name": "C1($1I6)"
         },
         {
-          "primitiveId": "2a3d949585978ec0",
-          "sheet": "c4e0b1bde5be5d00",
-          "name": "C1($1I9)"
+          "primitiveId": "d4a9fbe972706e55",
+          "sheet": "35bcf788944a9307",
+          "name": "C3($1I7)"
+        },
+        {
+          "primitiveId": "6791673f9baa42bc",
+          "sheet": "35bcf788944a9307",
+          "name": "J2($1I18)"
         }
       ]
     }

@@ -219,13 +219,13 @@ Channel ID
 ]
 [
 DESIGNATOR
-U2
+C2
 FOOTPRINT
-SOT-223-3_L6.5-W3.4-P2.30-LS7.0-BR
+C0603
 PARTTYPE
-AMS1117-3.3_C6186
+CL10A106KP8NNNC
 DESCRIPTION
-输出极性:正极;工作电压:15V;输出电压:3.3V;输出电流:1A;电源纹波抑制比(PSRR):72dB@(120Hz);输出类型:固定;
+容值:10uF;精度:±10%;额定电压:10V;温度系数:X5R;
 Component Kind
 Standard
 Add into BOM
@@ -233,61 +233,45 @@ yes
 Convert to PCB
 yes
 Device
-AMS1117-3.3_C6186
+CL10A106KP8NNNC
 PCB Layer
 Default
-Name
-AMS1117-3.3
-Designator
-U2
 Symbol
-AMS1117-3.3
+CL10A106KP8NNNC
+Designator
+C2
 Unique ID
 gge4
 LCSC Part Name
-3.3V 1A 15V
+10uF ±10% 10V
 Supplier Part
-C6186
+C19702
 Manufacturer
-Advanced Monolithic Systems
+SAMSUNG(三星)
 Manufacturer Part
-AMS1117-3.3
+CL10A106KP8NNNC
 Supplier Footprint
-SOT-223
+0603
 JLCPCB Part Class
 Basic Part
 Datasheet
-https://item.szlcsc.com/datasheet/AMS1117-3.3/6652.html
+https://item.szlcsc.com/datasheet/CL10A106KP8NNNC/20411.html
 Supplier
 LCSC
 3D Model Title
-SOT-223-4P_L6.5-W3.5-H1.6-LS7.0-P2.30
-Output Configuration
-正极
-Voltage - Supply
-15V
-Output Voltage
-3.3V
-Output Current
-1A
-Power Supply Rejection Ratio (PSRR)
-72dB@(120Hz)
-Voltage Dropout
-1.1V@(800mA)
-standby current
-5mA
-Noise
-0.003%Vout
-Features
-短路保护；热关断；过流保护
-Operating Temperature
--40℃~+125℃
-Output Type
-固定
-Number of Outputs
-1
+C0603_L1.6-W0.8-H0.8
+Value
+10uF
+Tolerance
+±10%
+Voltage Rating
+10V
+Temperature Coefficient
+X5R
+Name
+10uF
 Description
-输出极性:正极;工作电压:15V;输出电压:3.3V;输出电流:1A;电源纹波抑制比(PSRR):72dB@(120Hz);输出类型:固定;
+容值:10uF;精度:±10%;额定电压:10V;温度系数:X5R;
 Reuse Block
 
 Group ID
@@ -299,13 +283,13 @@ Channel ID
 ]
 [
 DESIGNATOR
-C2
+C1
 FOOTPRINT
 C0603
 PARTTYPE
-CL10A106KP8NNNC
+CC0603KRX7R9BB104
 DESCRIPTION
-容值:10uF;精度:±10%;额定电压:10V;温度系数:X5R;
+容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;
 Component Kind
 Standard
 Add into BOM
@@ -313,45 +297,45 @@ yes
 Convert to PCB
 yes
 Device
-CL10A106KP8NNNC
+CC0603KRX7R9BB104
 PCB Layer
 Default
-Symbol
-CL10A106KP8NNNC
+Name
+CC0603KRX7R9BB104
 Designator
-C2
+C1
+Symbol
+CC0603KRX7R9BB104
 Unique ID
 gge5
 LCSC Part Name
-10uF ±10% 10V
+100nF ±10% 50V
 Supplier Part
-C19702
+C14663
 Manufacturer
-SAMSUNG(三星)
+YAGEO(国巨)
 Manufacturer Part
-CL10A106KP8NNNC
+CC0603KRX7R9BB104
 Supplier Footprint
 0603
 JLCPCB Part Class
 Basic Part
 Datasheet
-https://item.szlcsc.com/datasheet/CL10A106KP8NNNC/20411.html
+https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html
 Supplier
 LCSC
 3D Model Title
 C0603_L1.6-W0.8-H0.8
 Value
-10uF
+100nF
 Tolerance
 ±10%
 Voltage Rating
-10V
+50V
 Temperature Coefficient
-X5R
-Name
-10uF
+X7R
 Description
-容值:10uF;精度:±10%;额定电压:10V;温度系数:X5R;
+容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;
 Reuse Block
 
 Group ID
@@ -363,13 +347,13 @@ Channel ID
 ]
 [
 DESIGNATOR
-C4
+C3
 FOOTPRINT
 C0603
 PARTTYPE
-CL10A106KP8NNNC
+CC0603KRX7R9BB104
 DESCRIPTION
-容值:10uF;精度:±10%;额定电压:10V;温度系数:X5R;
+容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;
 Component Kind
 Standard
 Add into BOM
@@ -377,45 +361,45 @@ yes
 Convert to PCB
 yes
 Device
-CL10A106KP8NNNC
+CC0603KRX7R9BB104
 PCB Layer
 Default
-Symbol
-CL10A106KP8NNNC
+Name
+CC0603KRX7R9BB104
 Designator
-C4
+C3
+Symbol
+CC0603KRX7R9BB104
 Unique ID
 gge6
 LCSC Part Name
-10uF ±10% 10V
+100nF ±10% 50V
 Supplier Part
-C19702
+C14663
 Manufacturer
-SAMSUNG(三星)
+YAGEO(国巨)
 Manufacturer Part
-CL10A106KP8NNNC
+CC0603KRX7R9BB104
 Supplier Footprint
 0603
 JLCPCB Part Class
 Basic Part
 Datasheet
-https://item.szlcsc.com/datasheet/CL10A106KP8NNNC/20411.html
+https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html
 Supplier
 LCSC
 3D Model Title
 C0603_L1.6-W0.8-H0.8
 Value
-10uF
+100nF
 Tolerance
 ±10%
 Voltage Rating
-10V
+50V
 Temperature Coefficient
-X5R
-Name
-10uF
+X7R
 Description
-容值:10uF;精度:±10%;额定电压:10V;温度系数:X5R;
+容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;
 Reuse Block
 
 Group ID
@@ -427,13 +411,13 @@ Channel ID
 ]
 [
 DESIGNATOR
-C3
+R7
 FOOTPRINT
-C0603
+R0603
 PARTTYPE
-CC0603KRX7R9BB104
+0603WAF1002T5E
 DESCRIPTION
-容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;
+电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;
 Component Kind
 Standard
 Add into BOM
@@ -441,45 +425,51 @@ yes
 Convert to PCB
 yes
 Device
-CC0603KRX7R9BB104
+0603WAF1002T5E
 PCB Layer
 Default
-Name
-CC0603KRX7R9BB104
-Designator
-C3
 Symbol
-CC0603KRX7R9BB104
+0603WAF1002T5E
+Designator
+R7
 Unique ID
 gge7
 LCSC Part Name
-100nF ±10% 50V
+厚膜电阻 10kΩ ±1% 100mW
 Supplier Part
-C14663
+C25804
 Manufacturer
-YAGEO(国巨)
+UNI-ROYAL(厚声)
 Manufacturer Part
-CC0603KRX7R9BB104
+0603WAF1002T5E
 Supplier Footprint
 0603
 JLCPCB Part Class
 Basic Part
 Datasheet
-https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html
+https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html
 Supplier
 LCSC
 3D Model Title
-C0603_L1.6-W0.8-H0.8
+R0603
+Type
+厚膜电阻
 Value
-100nF
+10kΩ
 Tolerance
-±10%
-Voltage Rating
-50V
+±1%
+Power(Watts)
+100mW
+Voltage-Supply(Max)
+75V
 Temperature Coefficient
-X7R
+±100ppm/℃
+Operating Temperature
+-55℃~+155℃
+Name
+10kΩ
 Description
-容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;
+电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;
 Reuse Block
 
 Group ID
@@ -491,13 +481,13 @@ Channel ID
 ]
 [
 DESIGNATOR
-C1
+SW2
 FOOTPRINT
-C0603
+SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5
 PARTTYPE
-CC0603KRX7R9BB104
+TS-1187A-B-A-B
 DESCRIPTION
-容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;
+电路结构:单刀单掷;按钮形状:圆形按钮;作用力:1.6N;安装方式:立贴;开关长度:5.1mm;开关宽度:5.1mm;开关高度:1.5mm;带支架:不带支架;触点电流:50mA;额定电压:12V;带灯:无;工作寿命:10万次;
 Component Kind
 Standard
 Add into BOM
@@ -505,45 +495,65 @@ yes
 Convert to PCB
 yes
 Device
-CC0603KRX7R9BB104
+TS-1187A-B-A-B
 PCB Layer
 Default
-Name
-CC0603KRX7R9BB104
-Designator
-C1
 Symbol
-CC0603KRX7R9BB104
+TS-1187A-B-A-B
+Designator
+SW2
 Unique ID
 gge8
 LCSC Part Name
-100nF ±10% 50V
+5.1*5.1*1.5mm 立贴 轻触开关
 Supplier Part
-C14663
+C318884
 Manufacturer
-YAGEO(国巨)
+XKB Connection(中国星坤)
 Manufacturer Part
-CC0603KRX7R9BB104
+TS-1187A-B-A-B
 Supplier Footprint
-0603
+SMD-4P,5.1x5.1mm
 JLCPCB Part Class
 Basic Part
 Datasheet
-https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html
+https://item.szlcsc.com/datasheet/TS-1187A-B-A-B/299976.html
 Supplier
 LCSC
 3D Model Title
-C0603_L1.6-W0.8-H0.8
-Value
-100nF
-Tolerance
-±10%
+SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5
+Circuit
+单刀单掷
+Actuator Style
+圆形按钮
+Operating Force
+1.6N
+Mounting Type
+立贴
+Length
+5.1mm
+Width
+5.1mm
+Switch Height
+1.5mm
+with Bracket
+不带支架
+Contact Current
+50mA
 Voltage Rating
-50V
-Temperature Coefficient
-X7R
+12V
+Actuator/Cap Color
+金色
+With Lamp
+无
+Life
+10万次
+Operating Temperature
+-30℃~+85℃
+Name
+TS-1187A-B-A-B
 Description
-容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;
+电路结构:单刀单掷;按钮形状:圆形按钮;作用力:1.6N;安装方式:立贴;开关长度:5.1mm;开关宽度:5.1mm;开关高度:1.5mm;带支架:不带支架;触点电流:50mA;额定电压:12V;带灯:无;工作寿命:10万次;
 Reuse Block
 
 Group ID
@@ -697,11 +707,11 @@ Channel ID
 DESIGNATOR
 U1
 FOOTPRINT
-TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL
+SOP-16_L10.0-W3.9-P1.27-LS6.0-BL
 PARTTYPE
-CH32V003F4P6
+CH552G
 DESCRIPTION
-CPU内核:RISC-V2A;CPU最大主频:48MHz;CPU位数:32 Bit;
+CPU内核:51系列;CPU最大主频:24MHz;CPU位数:8 Bit;
 Component Kind
 Standard
 Add into BOM
@@ -709,65 +719,59 @@ yes
 Convert to PCB
 yes
 Device
-CH32V003F4P6
+CH552G
 PCB Layer
 Default
 Name
-CH32V003F4P6
+CH552G
 Designator
 U1
 Symbol
-CH32V003F4P6
+CH552G
 Unique ID
 gge11
 LCSC Part Name
-QingKe V2微处理器
+8位增强型USB单片机
 Supplier Part
-C5187096
+C111292
 Manufacturer
 WCH(沁恒)
 Manufacturer Part
-CH32V003F4P6
+CH552G
 Supplier Footprint
-TSSOP-20-175mil
+SOP-16
 JLCPCB Part Class
 Extended Part
 Datasheet
-https://item.szlcsc.com/datasheet/CH32V003F4P6/5858783.html
+https://item.szlcsc.com/datasheet/CH552G/112518.html
 Supplier
 LCSC
 3D Model Title
-TSSOP-20_L6.5-W4.4-H1.0-LS6.4-P0.65
+SOP-16_L9.9-W3.9-H1.5-LS6.0-P1.27
 CPU Core
-RISC-V2A
+51系列
 CPU Maximum Speed
-48MHz
+24MHz
 Core Size
-32 Bit
+8 Bit
 Program Storage Size
 16KB
 Program Memory Type
 FLASH
 RAM Size
-2KB
-EEPROM
--
-Number of I/O
-18
+1.251953125KB
 ADC (Bit)
-10bit
-DAC (Bit)
--
+8bit
 Oscillator Type
 内置+外置
 Voltage - Supply
-3.3V；5V
+3.3V~5V
 Operating Temperature
 -40℃~+85℃
 Features
--
+上电复位(POR)；看门狗复位；内置通用定时器；触控功能；外部管脚复位(NRST)；软件复位；集成LDO
 Description
-CPU内核:RISC-V2A;CPU最大主频:48MHz;CPU位数:32 Bit;
+CPU内核:51系列;CPU最大主频:24MHz;CPU位数:8 Bit;
 Reuse Block
 
 Group ID
@@ -851,11 +855,11 @@ Channel ID
 DESIGNATOR
 LED1
 FOOTPRINT
-LED0603-RD
+LED-SMD_L1.6-W0.8-R-RD
 PARTTYPE
-19-217/GHC-YR1S2/3T
+KT-0603R
 DESCRIPTION
-灯头类型:-;发光颜色:翠绿色;正向压降(Vf):3.3V;功率:110mW;测试电流:20mA;波长:520nm~535nm;二极管配置:独立二极管;透镜颜色:无色透明透镜;色温:-;发光强度:199mcd;发光角度:120°;载带方式:-;工作温度:-40℃~+85℃;
+灯头类型:1.6mmx0.8mm方形灯头;发光颜色:红色;正向压降(Vf):1.8V~2.4V;功率:40mW;正向电流:20mA;波长:615nm~630nm;二极管配置:独立二极管;透镜颜色:无色透明透镜;色温:-;发光强度:300mcd;发光角度:120°;载带方式:-;工作温度:-40℃~+85℃;
 Component Kind
 Standard
 Add into BOM
@@ -863,49 +867,47 @@ yes
 Convert to PCB
 yes
 Device
-19-217/GHC-YR1S2/3T
+KT-0603R
 PCB Layer
 Default
-Name
-19-217/GHC-YR1S2/3T
+Symbol
+KT-0603R
 Designator
 LED1
-Symbol
-19-217/GHC-YR1S2/3T
 Unique ID
 gge13
 LCSC Part Name
-翠绿 停产
+0603 红灯 高亮
 Supplier Part
-C72043
+C2286
 Manufacturer
-EVERLIGHT(亿光)
+KENTO
 Manufacturer Part
-19-217/GHC-YR1S2/3T
+KT-0603R
 Supplier Footprint
 0603
 JLCPCB Part Class
-Extended Part
+Basic Part
 Datasheet
-
+https://item.szlcsc.com/datasheet/KT-0603R/2659.html
 Supplier
 LCSC
 3D Model Title
-LED0603-RD
+LED0603_L1.6-W0.8-H0.6
 Lamp Holder Type
--
+1.6mmx0.8mm方形灯头
 Illumination Color
-翠绿色
+红色
 Voltage - Forward(Vf)
-3.3V
+1.8V~2.4V
 Power(Watts)
-110mW
-Test Current
+40mW
+Forward Current
 20mA
 Wavelength - Dominant
-520nm~535nm
+615nm~630nm
 Peak Wavelength
-518nm
+645nm
 Diode Configuration
 独立二极管
 Lens Color
@@ -913,15 +915,17 @@ Lens Color
 Color Temperature
 -
 Luminous Intensity
-199mcd
+300mcd
 Viewing Angle
 120°
 Mounting Style
 -
 Operating Temperature
 -40℃~+85℃
+Name
+KT-0603R
 Description
-灯头类型:-;发光颜色:翠绿色;正向压降(Vf):3.3V;功率:110mW;测试电流:20mA;波长:520nm~535nm;二极管配置:独立二极管;透镜颜色:无色透明透镜;色温:-;发光强度:199mcd;发光角度:120°;载带方式:-;工作温度:-40℃~+85℃;
+灯头类型:1.6mmx0.8mm方形灯头;发光颜色:红色;正向压降(Vf):1.8V~2.4V;功率:40mW;正向电流:20mA;波长:615nm~630nm;二极管配置:独立二极管;透镜颜色:无色透明透镜;色温:-;发光强度:300mcd;发光角度:120°;载带方式:-;工作温度:-40℃~+85℃;
 Reuse Block
 
 Group ID
@@ -1147,9 +1151,9 @@ J2
 FOOTPRINT
 HDR-TH_2P-P2.54-V-M-1
 PARTTYPE
-B-2100S02P-A110
+HDR-M_2.54_1x2P
 DESCRIPTION
-插针结构:1x2P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:2P;额定电流:3A;额定电压:250V;配合针长度:6mm;塑高:2.54mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+
 Component Kind
 Standard
 Add into BOM
@@ -1157,7 +1161,7 @@ yes
 Convert to PCB
 yes
 Device
-B-2100S02P-A110
+HDR-M_2.54_1x2P
 PCB Layer
 Default
 Symbol
@@ -1166,60 +1170,16 @@ Designator
 J2
 Unique ID
 gge17
-LCSC Part Name
-1x2P 间距:2.54mm 方针 直插
 Supplier Part
 C124375
-Manufacturer
-Ckmtw(灿科盟)
-Manufacturer Part
-B-2100S02P-A110
 Supplier Footprint
-插件,P=2.54mm
-JLCPCB Part Class
-Extended Part
-Datasheet
-https://item.szlcsc.com/datasheet/B-2100S02P-A110/125650.html
-Supplier
-LCSC
+插件
+Name
+
 3D Model Title
 HDR-M-2.54_1x2
-Pin Structure
-1x2P
-Pitch
-2.54mm
-Row Spacing
--
-Circluar Pins/Square Pins
-方针
-Mounting Type
-直插
-Number of Rows
-单排
-Number of Pins
-2P
-Current Rating
-3A
-Voltage Rating (Max)
-250V
-Length of Mating Pin
-6mm
-Insulation Height
-2.54mm
-Length of End Connection Pin
-3mm
-Contact Material
-黄铜
-Contact Plating
-金
-Operating Temperature
--40℃~+105℃
-Color
-黑色
-Name
-B-2100S02P-A110
 Description
-插针结构:1x2P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:2P;额定电流:3A;额定电压:250V;配合针长度:6mm;塑高:2.54mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+
 Reuse Block
 
 Group ID
@@ -1323,15 +1283,17 @@ R5-2 0603WAF5101T5E-2 Input
 R6-2 0603WAF5101T5E-2 Input   
 J1-A1B12 TYPE-C-31-M-12-GND Passive 
 J1-B1A12 TYPE-C-31-M-12-GND Passive 
-U2-1 AMS1117-3.3_C6186-GND Passive 
+J1-4 TYPE-C-31-M-12-EH Passive 
+J1-3 TYPE-C-31-M-12-EH Passive 
+J1-2 TYPE-C-31-M-12-EH Passive 
+J1-1 TYPE-C-31-M-12-EH Passive 
 C2-2 CL10A106KP8NNNC-2 Passive 
-C4-2 CL10A106KP8NNNC-2 Passive 
-C3-2 CC0603KRX7R9BB104-2 Passive 
 C1-2 CC0603KRX7R9BB104-2 Passive 
+C3-2 CC0603KRX7R9BB104-2 Passive 
 R4-2 0603WAF1002T5E-2 Input   
-U1-7 CH32V003F4P6-VSS Passive 
-LED1-1 19-217/GHC-YR1S2/3T-C Input   
-SW1-2 TS-1187A-B-A-B-B Passive 
+U1-14 CH552G-GND/VSS Passive 
+LED1-2 KT-0603R-K Passive 
+SW1-3 TS-1187A-B-A-B-C Passive 
 U3-2 PC817C-CAT Passive 
 J3-4 B-2100S04P-A110-4 Passive 
 )
@@ -1349,23 +1311,39 @@ J1-B5 TYPE-C-31-M-12-CC2 Passive
 VCC_5V 
 J1-A4B9 TYPE-C-31-M-12-VBUS Passive 
 J1-B4A9 TYPE-C-31-M-12-VBUS Passive 
-U2-3 AMS1117-3.3_C6186-VIN Passive 
 C2-1 CL10A106KP8NNNC-1 Passive 
+C1-1 CC0603KRX7R9BB104-1 Passive 
+U1-15 CH552G-VCC/VDD Passive 
+)
+(
+USB_DM 
+J1-B7 TYPE-C-31-M-12-DN2 Passive 
+J1-A7 TYPE-C-31-M-12-DN1 Passive 
+U1-13 CH552G-P3.7/UDM Passive 
+)
+(
+USB_DP 
+J1-A6 TYPE-C-31-M-12-DP1 Passive 
+J1-B6 TYPE-C-31-M-12-DP2 Passive 
+SW2-3 TS-1187A-B-A-B-C Passive 
+U1-12 CH552G-P3.6/UDP Passive 
 )
 (
 VCC_3V3 
-U2-2 AMS1117-3.3_C6186-VOUT Passive 
-U2-4 AMS1117-3.3_C6186-VOUT Passive 
-C4-1 CL10A106KP8NNNC-1 Passive 
 C3-1 CC0603KRX7R9BB104-1 Passive 
-C1-1 CC0603KRX7R9BB104-1 Passive 
-U1-9 CH32V003F4P6-VDD Passive 
+R7-1 0603WAF1002T5E-1 Input   
+U1-16 CH552G-V33 Passive 
+)
+(
+BOOT_PULLUP 
+R7-2 0603WAF1002T5E-2 Input   
+SW2-1 TS-1187A-B-A-B-A Passive 
 )
 (
 USB_ADC_DIV 
 R3-2 0603WAF1002T5E-2 Input   
 R4-1 0603WAF1002T5E-1 Input   
-U1-14 CH32V003F4P6-PC4/A2/T1CH4/MCO/T1CH1CH2N_ Passive 
+U1-2 CH552G-P1.4/T2_/CAP1_/SCS/TIN2/UCC1/AIN1 Passive 
 )
 (
 USB_SENSE_5V 
@@ -1373,34 +1351,34 @@ R3-1 0603WAF1002T5E-1 Input
 J3-1 B-2100S04P-A110-1 Passive 
 )
 (
-UART_TX 
-U1-2 CH32V003F4P6-PD5/A5/UTX/T2CH4_/URX_ Passive 
-J3-3 B-2100S04P-A110-3 Passive 
-)
-(
 MCU_OPTO_TRIG 
-U1-15 CH32V003F4P6-PC5/SCK/T1ETR/T2CH1ETR_/SCL_/UCK_/T1CH3_ Passive 
+U1-3 CH552G-P1.5/MOSI/PWM1/TIN3/UCC2/AIN2 Passive 
 R1-1 0603WAF4700T5E-1 Input   
 )
 (
 MODE_SEL 
-U1-16 CH32V003F4P6-PC6/MOSI/T1CH1CH3N_/UCTS_/SDA_ Passive 
+U1-4 CH552G-P1.6/MISO/RXD1/TIN4 Passive 
 SW1-1 TS-1187A-B-A-B-A Passive 
 )
 (
 LED_STATUS_DRV 
-U1-17 CH32V003F4P6-PC7/MISO/T1CH2_/T2CH2_/URTS_ Passive 
+U1-5 CH552G-P1.7/SCK/TXD1/TIN5 Passive 
 R2-1 0603WAF1001T5E-1 Input   
 )
 (
-SWIO 
-U1-18 CH32V003F4P6-PD1/SWIO/AETR2/T1CH3N/SCL_/URX_ Passive 
+UART_TX 
+U1-7 CH552G-P3.1/PWM2_/TXD Passive 
+J3-3 B-2100S04P-A110-3 Passive 
+)
+(
+UART_RX 
+U1-8 CH552G-P3.0/PWM1_/RXD Passive 
 J3-2 B-2100S04P-A110-2 Passive 
 )
 (
 LED_ANODE 
 R2-2 0603WAF1001T5E-2 Input   
-LED1-2 19-217/GHC-YR1S2/3T-A Input   
+LED1-1 KT-0603R-A Passive 
 )
 (
 OPTO_ANODE 
@@ -1410,10 +1388,10 @@ U3-1 PC817C-AN Passive
 (
 HOST_PWRSW 
 U3-4 PC817C-COL Passive 
-J2-1 B-2100S02P-A110-1 Passive 
+J2-1 HDR-M_2.54_1x2P-1 Passive 
 )
 (
 HOST_GND 
 U3-3 PC817C-EM Passive 
-J2-2 B-2100S02P-A110-2 Passive 
+J2-2 HDR-M_2.54_1x2P-2 Passive 
 )

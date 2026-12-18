@@ -1,0 +1,90 @@
+{
+  "pcbDimensionsMm": [
+    54.99,
+    35.99
+  ],
+  "recommendedSinglePartForFree3DP": "artifacts/sv7_powerguard/enclosure/sv7_case_unibody.stl",
+  "previewImage": "artifacts/sv7_powerguard/enclosure/sv7_case_preview.png",
+  "allWatertightManifold": true,
+  "allWithin100mmCube": true,
+  "stlModels": [
+    {
+      "path": "artifacts/sv7_powerguard/enclosure/sv7_case_unibody.stl",
+      "triangleCount": 1992,
+      "vertexCount": 992,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "degenerateTriangles": 0,
+      "signedVolumeMm3": 13912.083,
+      "bboxMinMm": [
+        -2.5,
+        -2.4,
+        -4.2
+      ],
+      "bboxMaxMm": [
+        57.39,
+        38.39,
+        11.4
+      ],
+      "dimensionsMm": [
+        59.89,
+        40.79,
+        15.6
+      ],
+      "withinJlc100mmCube": true,
+      "watertightManifold": true
+    },
+    {
+      "path": "artifacts/sv7_powerguard/enclosure/sv7_case_bottom.stl",
+      "triangleCount": 2348,
+      "vertexCount": 1176,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "degenerateTriangles": 0,
+      "signedVolumeMm3": 7894.929,
+      "bboxMinMm": [
+        -2.5,
+        -2.5,
+        -4.4
+      ],
+      "bboxMaxMm": [
+        57.49,
+        38.49,
+        5.4
+      ],
+      "dimensionsMm": [
+        59.99,
+        40.99,
+        9.8
+      ],
+      "withinJlc100mmCube": true,
+      "watertightManifold": true
+    },
+    {
+      "path": "artifacts/sv7_powerguard/enclosure/sv7_case_top.stl",
+      "triangleCount": 3220,
+      "vertexCount": 1600,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "degenerateTriangles": 0,
+      "signedVolumeMm3": 6825.512,
+      "bboxMinMm": [
+        -2.5,
+        -2.5,
+        1.8
+      ],
+      "bboxMaxMm": [
+        57.49,
+        38.49,
+        11.6
+      ],
+      "dimensionsMm": [
+        59.99,
+        40.99,
+        9.8
+      ],
+      "withinJlc100mmCube": true,
+      "watertightManifold": true
+    }
+  ]
+}

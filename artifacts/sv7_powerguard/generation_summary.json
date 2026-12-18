@@ -2,16 +2,16 @@
   "eprj3Path": "D:/administrator/files/LCEDA-Pro/projects/SV7智能电源守护板/SV7智能电源守护板.eprj3",
   "sessionId": "8730a7c2-6d5f-4e70-b3a9-ea2c70990af7",
   "projectId": "310fd658ac5c6c54b1ca6d193f8dcdcea0747130bfaa1ceaf741261f0a5b29e4",
-  "projectName": "sv7-powerguard-1797557959311",
-  "boardName": "Board2",
+  "projectName": "sv7-powerguard-1797578571998",
+  "boardName": "Board3",
   "identity": {
     "projectId": "310fd658ac5c6c54b1ca6d193f8dcdcea0747130bfaa1ceaf741261f0a5b29e4",
-    "schematicName": "Schematic2",
+    "schematicName": "Schematic3",
     "pageName": "P1"
   },
   "placedCount": 18,
-  "wireCount": 52,
-  "noConnectCount": 24,
+  "wireCount": 61,
+  "noConnectCount": 11,
   "drcStrictBool": false,
   "drcErrorCount": 1,
   "pcbStatus": {
