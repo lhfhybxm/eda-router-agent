@@ -12,6 +12,7 @@ from eda_router_agent.auditor import ElectricalMarginAuditor
 from eda_router_agent.benchmark import format_markdown_report, run_benchmark, run_multi_vendor_benchmark
 from eda_router_agent.cli_bridge import EasyEDACLIBridge
 from eda_router_agent.eda_generator import generate_sv7_live, layout_sv7_pcb
+from eda_router_agent.enclosure_gen import generate_sv7_enclosures
 from eda_router_agent.router import EdgeCloudRouter
 
 
@@ -53,6 +54,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     pcb_p = sub.add_parser("layout-sv7-pcb", help="为SV7 PCB添加板框、分区布局、自动布线、DRC并导出2D/3D/Gerber/坐标文件")
     pcb_p.add_argument("--out-dir", type=Path, default=Path("artifacts/sv7_powerguard"))
+
+    enc_p = sub.add_parser("build-sv7-enclosure", help="生成SV7保护壳水密STL模型并输出流形质检与预览图")
+    enc_p.add_argument("--out-dir", type=Path, default=Path("artifacts/sv7_powerguard/enclosure"))
 
     mv_p = sub.add_parser("bench-vendors", help="在同一套4用例上实测多个独立模型厂商并导出对比报告")
     mv_p.add_argument("--cases-dir", type=Path, default=_default_cases_dir())
@@ -137,6 +141,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         summary = layout_sv7_pcb(out_dir=args.out_dir)
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
+
+    if args.command == "build-sv7-enclosure":
+        report = generate_sv7_enclosures(out_dir=args.out_dir)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0 if report["allWatertightManifold"] else 1
 
     if args.command == "bench-vendors":
         records = run_multi_vendor_benchmark(cases_dir=args.cases_dir, out_dir=args.out_dir)
