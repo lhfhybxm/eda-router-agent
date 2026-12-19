@@ -214,7 +214,7 @@ def probe_available_ollama_models(base_url: str = "http://127.0.0.1:11434") -> s
         return set()
 
 
-def _smoke_test_cli(cmd: list[str], timeout_s: int = 45) -> bool:
+def _smoke_test_cli(cmd: list[str], timeout_s: int = 90) -> bool:
     try:
         proc = subprocess.run(
             cmd,
@@ -230,79 +230,87 @@ def _smoke_test_cli(cmd: list[str], timeout_s: int = 45) -> bool:
         return False
 
 
-def discover_live_vendor_profiles(include_cli_probes: bool = True) -> list[dict[str, Any]]:
+def discover_live_vendor_profiles(
+    include_cli_probes: bool = True,
+    only_codex: bool = False,
+) -> list[dict[str, Any]]:
     """Build list of live multi-vendor router configurations verified on this machine."""
-    installed_ollama = probe_available_ollama_models()
+    installed_ollama = set() if only_codex else probe_available_ollama_models()
     profiles: list[dict[str, Any]] = []
 
     qwen_tag = "qwen2.5:1.5b" if "qwen2.5:1.5b" in installed_ollama else "qwen2.5vl:3b"
-    ollama_vendors = [
-        (f"Alibaba-Qwen ({qwen_tag})", "阿里通义", qwen_tag),
-        ("DeepSeek (deepseek-r1:1.5b)", "DeepSeek", "deepseek-r1:1.5b"),
-        ("Meta-Llama (llama3.2:3b)", "Meta", "llama3.2:3b"),
-        ("Google-Gemma (gemma2:2b)", "Google", "gemma2:2b"),
-    ]
-    for profile_name, vendor, model_tag in ollama_vendors:
-        if model_tag in installed_ollama:
-            profiles.append(
-                {
-                    "profile_name": profile_name,
-                    "vendor": vendor,
-                    "model": model_tag,
-                    "router": EdgeCloudRouter(
-                        edge_provider="ollama",
-                        edge_model=model_tag,
-                        cloud_provider="ollama",
-                        cloud_model=model_tag,
-                        policy="hybrid",
-                        timeout_s=45.0,
-                        num_predict=96,
-                    ),
-                }
-            )
+    if not only_codex:
+        ollama_vendors = [
+            (f"Alibaba-Qwen ({qwen_tag})", "阿里通义", qwen_tag, 45.0),
+            ("DeepSeek (deepseek-r1:1.5b)", "DeepSeek", "deepseek-r1:1.5b", 45.0),
+            ("Meta-Llama (llama3.2:3b)", "Meta", "llama3.2:3b", 45.0),
+            ("Google-Gemma (gemma2:2b)", "Google", "gemma2:2b", 45.0),
+            ("Microsoft-Phi (phi3:mini)", "Microsoft", "phi3:mini", 60.0),
+            ("Zhipu-GLM (glm4:9b)", "智谱AI", "glm4:9b", 90.0),
+        ]
+        for profile_name, vendor, model_tag, timeout_s in ollama_vendors:
+            if model_tag in installed_ollama:
+                profiles.append(
+                    {
+                        "profile_name": profile_name,
+                        "vendor": vendor,
+                        "model": model_tag,
+                        "router": EdgeCloudRouter(
+                            edge_provider="ollama",
+                            edge_model=model_tag,
+                            cloud_provider="ollama",
+                            cloud_model=model_tag,
+                            policy="hybrid",
+                            timeout_s=timeout_s,
+                            num_predict=96,
+                        ),
+                    }
+                )
 
-    if include_cli_probes:
+    if include_cli_probes or only_codex:
         codex_exe = shutil.which("codex")
         if codex_exe and _smoke_test_cli(
             [codex_exe, "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only", "Reply OK"]
         ):
-            fallback_edge = qwen_tag if qwen_tag in installed_ollama else next(iter(installed_ollama), qwen_tag)
+            edge_prov = "codex_cli" if only_codex else "ollama"
+            edge_mod = "codex-cli" if only_codex else (qwen_tag if qwen_tag in installed_ollama else next(iter(installed_ollama), qwen_tag))
             profiles.append(
                 {
                     "profile_name": "OpenAI-Codex-CLI",
                     "vendor": "OpenAI",
                     "model": "codex-cli",
                     "router": EdgeCloudRouter(
-                        edge_provider="ollama",
-                        edge_model=fallback_edge,
+                        edge_provider=edge_prov,
+                        edge_model=edge_mod,
                         cloud_provider="codex_cli",
                         cloud_model="codex-cli",
                         policy="hybrid",
-                        timeout_s=60.0,
+                        timeout_s=120.0,
                         num_predict=96,
                     ),
                 }
             )
 
-        claude_exe = shutil.which("claude")
-        if claude_exe and _smoke_test_cli([claude_exe, "-p", "Reply OK"]):
-            fallback_edge = "qwen2.5vl:3b" if "qwen2.5vl:3b" in installed_ollama else next(iter(installed_ollama), "qwen2.5vl:3b")
-            profiles.append(
-                {
-                    "profile_name": "Anthropic-Claude-CLI",
-                    "vendor": "Anthropic",
-                    "model": "claude-cli",
-                    "router": EdgeCloudRouter(
-                        edge_provider="ollama",
-                        edge_model=fallback_edge,
-                        cloud_provider="claude_cli",
-                        cloud_model="claude-cli",
-                        policy="hybrid",
-                        timeout_s=45.0,
-                        num_predict=96,
-                    ),
-                }
-            )
+        if not only_codex:
+            claude_exe = shutil.which("claude")
+            if claude_exe and _smoke_test_cli([claude_exe, "-p", "Reply OK"]):
+                fallback_edge = "qwen2.5vl:3b" if "qwen2.5vl:3b" in installed_ollama else next(iter(installed_ollama), "qwen2.5vl:3b")
+                profiles.append(
+                    {
+                        "profile_name": "Anthropic-Claude-CLI",
+                        "vendor": "Anthropic",
+                        "model": "claude-cli",
+                        "router": EdgeCloudRouter(
+                            edge_provider="ollama",
+                            edge_model=fallback_edge,
+                            cloud_provider="claude_cli",
+                            cloud_model="claude-cli",
+                            policy="hybrid",
+                            timeout_s=45.0,
+                            num_predict=96,
+                        ),
+                    }
+                )
 
     return profiles
 
@@ -311,14 +319,19 @@ def run_multi_vendor_benchmark(
     cases_dir: Path,
     out_dir: Path,
     profiles: list[dict[str, Any]] | None = None,
+    merge_existing: bool = False,
+    only_codex: bool = False,
 ) -> list[dict[str, Any]]:
-    """Run identical 4-case live benchmark across all verified vendor profiles and save reports."""
-    active_profiles = profiles if profiles is not None else discover_live_vendor_profiles()
+    """Run identical 4-case live benchmark across verified vendor profiles and save reports."""
+    active_profiles = (
+        profiles
+        if profiles is not None
+        else discover_live_vendor_profiles(only_codex=only_codex)
+    )
     if not active_profiles:
         raise RuntimeError("未检测到可用的实测模型厂商（请检查Ollama模型或CLI登录状态）")
 
-    summaries: list[BenchmarkSummary] = []
-    vendor_records: list[dict[str, Any]] = []
+    new_records: list[dict[str, Any]] = []
     for entry in active_profiles:
         summary = run_benchmark(
             cases_dir=cases_dir,
@@ -326,11 +339,19 @@ def run_multi_vendor_benchmark(
             profile_name=entry["profile_name"],
             mode="live",
         )
-        summaries.append(summary)
         rec = summary.to_dict()
         rec["vendor"] = entry["vendor"]
         rec["model"] = entry["model"]
-        vendor_records.append(rec)
+        new_records.append(rec)
+
+    vendor_records: list[dict[str, Any]] = []
+    existing_json = out_dir / "multi_vendor_report.json"
+    if merge_existing and existing_json.is_file():
+        existing_data = json.loads(existing_json.read_text(encoding="utf-8"))
+        if isinstance(existing_data, list):
+            new_vendors = {r["vendor"] for r in new_records}
+            vendor_records.extend(r for r in existing_data if r.get("vendor") not in new_vendors)
+    vendor_records.extend(new_records)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     md_lines = [
@@ -348,15 +369,16 @@ def run_multi_vendor_benchmark(
             f"{r['total_latency_ms']:.2f} | {r['total_tokens']} | {r['fallback_events']} |"
         )
     md_lines.append("")
-    for s in summaries:
-        md_lines.append(f"## 用例明细（{s.profile_name}）")
+    for r in vendor_records:
+        md_lines.append(f"## 用例明细（{r['profile_name']}）")
         md_lines.append("")
         md_lines.append("| 用例ID | 名称 | 状态 | 得分 | 耗时(ms) | Token | 降级次数 | 备注 |")
         md_lines.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
-        for c in s.cases:
-            st = "PASS" if c.passed else "FAIL"
+        for c in r.get("cases", []):
+            st = "PASS" if c.get("passed") else "FAIL"
             md_lines.append(
-                f"| {c.case_id} | {c.name} | {st} | {c.score:.1f} | {c.total_latency_ms:.2f} | {c.total_tokens} | {c.fallback_count} | {c.notes} |"
+                f"| {c['case_id']} | {c['name']} | {st} | {c['score']:.1f} | "
+                f"{c['total_latency_ms']:.2f} | {c['total_tokens']} | {c['fallback_count']} | {c.get('notes', '')} |"
             )
         md_lines.append("")
 

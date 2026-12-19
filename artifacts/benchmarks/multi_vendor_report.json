@@ -282,5 +282,76 @@
     ],
     "vendor": "Google",
     "model": "gemma2:2b"
+  },
+  {
+    "profile_name": "OpenAI-Codex-CLI",
+    "mode": "live",
+    "weighted_completion_rate": 1.0,
+    "passed_cases": 4,
+    "total_cases": 4,
+    "total_latency_ms": 216079.43,
+    "total_tokens": 676,
+    "total_cost_usd": 0.000261,
+    "fallback_events": 1,
+    "cases": [
+      {
+        "case_id": "TC-01",
+        "name": "SV7小主机智能电源守护板 (PowerGuard)",
+        "weight": 0.35,
+        "passed": true,
+        "score": 100.0,
+        "initial_violations": 0,
+        "final_violations": 0,
+        "fallback_count": 0,
+        "total_latency_ms": 72808.15,
+        "total_tokens": 282,
+        "estimated_cost_usd": 0.000122,
+        "notes": "全项电气安全裕量与拓扑审查通过"
+      },
+      {
+        "case_id": "TC-02",
+        "name": "Type-C锂电555呼吸灯控制板",
+        "weight": 0.2,
+        "passed": true,
+        "score": 100.0,
+        "initial_violations": 0,
+        "final_violations": 0,
+        "fallback_count": 0,
+        "total_latency_ms": 74288.72,
+        "total_tokens": 206,
+        "estimated_cost_usd": 9.2e-05,
+        "notes": "全项电气安全裕量与拓扑审查通过"
+      },
+      {
+        "case_id": "TC-03",
+        "name": "多路工业接口光耦隔离与ESD保护板",
+        "weight": 0.2,
+        "passed": true,
+        "score": 100.0,
+        "initial_violations": 0,
+        "final_violations": 0,
+        "fallback_count": 0,
+        "total_latency_ms": 50348.48,
+        "total_tokens": 106,
+        "estimated_cost_usd": 4.7e-05,
+        "notes": "全项电气安全裕量与拓扑审查通过"
+      },
+      {
+        "case_id": "TC-04",
+        "name": "故障注入工程审查修复与云端断网降级测试",
+        "weight": 0.25,
+        "passed": true,
+        "score": 100.0,
+        "initial_violations": 6,
+        "final_violations": 0,
+        "fallback_count": 1,
+        "total_latency_ms": 18634.08,
+        "total_tokens": 82,
+        "estimated_cost_usd": 0.0,
+        "notes": "检出5/5类注入缺陷，降级触发1次，修复后复审通过"
+      }
+    ],
+    "vendor": "OpenAI",
+    "model": "codex-cli"
   }
 ]

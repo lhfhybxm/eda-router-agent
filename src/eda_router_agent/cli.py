@@ -61,6 +61,8 @@ def build_parser() -> argparse.ArgumentParser:
     mv_p = sub.add_parser("bench-vendors", help="在同一套4用例上实测多个独立模型厂商并导出对比报告")
     mv_p.add_argument("--cases-dir", type=Path, default=_default_cases_dir())
     mv_p.add_argument("--out-dir", type=Path, default=Path("artifacts/benchmarks"))
+    mv_p.add_argument("--merge-existing", action="store_true", help="保留既有报告中其他厂商的实测记录并合并更新")
+    mv_p.add_argument("--only-codex", action="store_true", help="仅运行OpenAI Codex CLI适配器评测")
     return parser
 
 
@@ -148,7 +150,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0 if report["allWatertightManifold"] else 1
 
     if args.command == "bench-vendors":
-        records = run_multi_vendor_benchmark(cases_dir=args.cases_dir, out_dir=args.out_dir)
+        records = run_multi_vendor_benchmark(
+            cases_dir=args.cases_dir,
+            out_dir=args.out_dir,
+            merge_existing=args.merge_existing,
+            only_codex=args.only_codex,
+        )
         print(json.dumps(records, ensure_ascii=False, indent=2))
         all_ok = all(r["weighted_completion_rate"] >= 0.80 for r in records)
         return 0 if all_ok else 1
