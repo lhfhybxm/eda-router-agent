@@ -89,7 +89,7 @@ python -m eda_router_agent.cli bench-vendors --out-dir artifacts/benchmarks
 python -m eda_router_agent.cli build-sv7-enclosure --out-dir artifacts/sv7_powerguard/enclosure
 ```
 
-实机生成产物已归档至[artifacts/sv7_powerguard](artifacts/sv7_powerguard)（含原理图[sv7_powerguard_sch.png](artifacts/sv7_powerguard/sv7_powerguard_sch.png)、PCB 2D渲染图[sv7_powerguard_pcb_2d.png](artifacts/sv7_powerguard/sv7_powerguard_pcb_2d.png)、布线画布[sv7_powerguard_pcb.png](artifacts/sv7_powerguard/sv7_powerguard_pcb.png)、Gerber制造包[sv7_powerguard_gerber.zip](artifacts/sv7_powerguard/sv7_powerguard_gerber.zip)、坐标文件[sv7_powerguard_cpl.csv](artifacts/sv7_powerguard/sv7_powerguard_cpl.csv)、[sv7_powerguard_bom.csv](artifacts/sv7_powerguard/sv7_powerguard_bom.csv)、[sv7_powerguard.net](artifacts/sv7_powerguard/sv7_powerguard.net)、PCB 0-DRC报告[pcb_drc_report.json](artifacts/sv7_powerguard/pcb_drc_report.json)与电气裕量报告[margin_audit_report.json](artifacts/sv7_powerguard/margin_audit_report.json)），配套3D外壳与免烧录器固件见[sv7_case_preview.png](artifacts/sv7_powerguard/enclosure/sv7_case_preview.png)、[sv7_case_unibody.stl](artifacts/sv7_powerguard/enclosure/sv7_case_unibody.stl)及[firmware/sv7_ch552g/README.md](firmware/sv7_ch552g/README.md)，活动发帖指南见[share-guide-jd-ecard.md](docs/share-guide-jd-ecard.md)。
+实机生成产物已归档至[artifacts/sv7_powerguard](artifacts/sv7_powerguard)（含原理图[sv7_powerguard_sch.png](artifacts/sv7_powerguard/sv7_powerguard_sch.png)、PCB 2D渲染图[sv7_powerguard_pcb_2d.png](artifacts/sv7_powerguard/sv7_powerguard_pcb_2d.png)、布线画布[sv7_powerguard_pcb.png](artifacts/sv7_powerguard/sv7_powerguard_pcb.png)、手机脱机焊接位置对应图[sv7_v2_soldering_map_phone.png](artifacts/sv7_powerguard/sv7_v2_soldering_map_phone.png)、Gerber制造包[sv7_powerguard_gerber.zip](artifacts/sv7_powerguard/sv7_powerguard_gerber.zip)、坐标文件[sv7_powerguard_cpl.csv](artifacts/sv7_powerguard/sv7_powerguard_cpl.csv)、[sv7_powerguard_bom.csv](artifacts/sv7_powerguard/sv7_powerguard_bom.csv)、[sv7_powerguard.net](artifacts/sv7_powerguard/sv7_powerguard.net)、PCB 0-DRC报告[pcb_drc_report.json](artifacts/sv7_powerguard/pcb_drc_report.json)与电气裕量报告[margin_audit_report.json](artifacts/sv7_powerguard/margin_audit_report.json)），配套3D外壳与免烧录器固件见[sv7_case_preview.png](artifacts/sv7_powerguard/enclosure/sv7_case_preview.png)、[sv7_case_unibody.stl](artifacts/sv7_powerguard/enclosure/sv7_case_unibody.stl)、预编译可直刷固件[sv7_powerguard_ch552g.ino.hex](firmware/sv7_ch552g/build/sv7_powerguard_ch552g.ino.hex)及[firmware/sv7_ch552g/README.md](firmware/sv7_ch552g/README.md)，活动发帖指南见[share-guide-jd-ecard.md](docs/share-guide-jd-ecard.md)。
 
 ### 3. 运行单元测试
 
@@ -112,9 +112,22 @@ python -m unittest discover -s tests -v
 
 > 注：以上**5家全球独立模型厂商**的`TC-04`降级触发(`1`次)均为测试注入的模拟云端故障降级演练；其余3个正常用例(`TC-01`~`TC-03`)均由对应厂商模型实机直接完成(`0`次意外降级)。端侧轻量模型(`1.5B~3B`)耗时仅`6.9~12.1s`，显著低于云端CLI代理进程(`216.1s`)，实证了端云协同分层调度的必要性。仓库亦内建`claude_cli`与`openai_compat`适配器并通过单元测试验证。
 
-## 七、后续开发路线图
+## 七、实物打样、手工焊接与免烧录器实测验证
+
+基于本工具生成的V2生产版Gerber与BOM已完成「**嘉立创免费打板→手工焊接→USB-C免烧录器直刷固件→通电运行点亮**」全链路实物闭环验证（图中板边客编丝印与线缆标签已做脱敏处理）：
+
+- **打板与焊接**：2层`1.6mm`绿油板`55.0×36.0mm`实板到货，对照[手机脱机焊接位置对应图](artifacts/sv7_powerguard/sv7_v2_soldering_map_phone.png)手工焊齐全部18颗器件（含`CH552G` SOP-16、`TYPE-C-31-M-12` 16P、`PC817C` SOP-4及`0603`阻容与直插替代测试红灯`LED1`）。
+- **免烧录器直刷实测**：使用普通C-to-C数据线直连电脑，免外置烧录器直接枚举出`USB\VID_4348&PID_55E0`（`CH552`内置USB Bootloader）；通过`WCHISPStudio V4.00`刷入预编译固件[sv7_powerguard_ch552g.ino.hex](firmware/sv7_ch552g/build/sv7_powerguard_ch552g.ino.hex)（`3,697B` Flash/`100B` RAM），擦除、编程与校验全流程耗时`1.455s`，`共计: 1 / 成功: 1 / 失败: 0`。
+- **上电运行验证**：复位启动后`LED1`正常执行上电`3s`防闪断快闪延时与运行状态指示闪烁，零发热、零短路、一次点亮。
+
+| SV7 V2实物焊接成品通电微距（方向对齐2D PCB图） | `WCHISPStudio V4.00`免烧录器直刷成功同框 |
+| --- | --- |
+| ![SV7 V2实物焊接成品通电图](artifacts/sv7_powerguard/sv7_v2_hardware_soldered.jpg) | ![SV7 V2 USB-C免烧录器刷机成功实测图](artifacts/sv7_powerguard/sv7_v2_hardware_isp_flash.jpg) |
+
+## 八、开发路线图与交付闭环
 
 - **阶段1（已完成）**：升级`lceda-pro 4.1.128`并完成CLI探测、搭建端云协同路由器、`ElectricalMarginAuditor`电气安全审查器及4用例评测基准。
 - **阶段2（已完成）**：接入`lceda-pro`半离线编辑会话，利用Source API完成`TC-01`SV7智能电源守护板原理图、BOM、网表自动生成并通过官方DRC与电气安全裕量审查。
 - **阶段3（已完成）**：完成`SV7`PCB板框(`2000×1400 mil`)、分区布局、自动布线(`16/16` 100%布通、`0`条DRC违规)、2D渲染与Gerber/CPL导出；完成阿里通义、DeepSeek、Meta、Google四家独立模型厂商在同一版本同一套4用例上的实机对比评测并发布完整报告。
 - **阶段4（已完成）**：升级`SV7`为免外置烧录器可打板V2生产版（换用`CH552G`内置USB ISP+`SW2`引导键、修正Type-C朝左靠边、更换未停产`KT-0603R`、修正轻触开关跨接`1/3`脚、加4颗M2定位孔与初级侧顶底层GND实心覆铜并维持`19/19` 100%布通与`0`条PCB DRC），配套水密单件/双半3D外壳`.stl`与`CH552G`免烧录器固件；并补跑**OpenAI Codex CLI**第5家全球独立厂商同版本4用例实测（`100.0%`通过，合并输出5厂商对比报告）。
+- **阶段5（已完成）**：完成嘉立创免费打板到货、手工焊接、`CH552G`固件编译（`arduino-cli`+`CH55xDuino`）、USB-C免烧录器直刷（`WCHISPStudio V4.00`，`1.455s`零错误）与实机通电点亮闪烁验证，并归档脱敏实拍证据与预编译`.hex`固件至公开仓库。
